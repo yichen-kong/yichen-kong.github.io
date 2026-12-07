@@ -1,5 +1,6 @@
 const root=document.documentElement;
 const language=()=>root.dataset.lang==='en'?'en':'zh';
+const theme=()=>root.dataset.theme==='light'?'light':'dark';
 const say=(zh,en)=>language()==='zh'?zh:en;
 const header=document.querySelector('.site-header');
 const menu=document.querySelector('.site-menu');
@@ -9,6 +10,28 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)');
 const main=document.querySelector('main');
 const footer=document.querySelector('.site-footer');
 let overlayReturnFocus=null;
+function syncTheme(){
+  const th=theme();
+  root.dataset.theme=th;
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.content=th==='light'?'#f6f8fa':'#030507';
+  const btn=document.querySelector('[data-theme-toggle]');
+  if(btn){
+    const zh=th==='light'?'切换为暗色主题':'切换为亮色主题';
+    const en=th==='light'?'Switch to dark theme':'Switch to light theme';
+    btn.setAttribute('data-zh-aria-label',zh);
+    btn.setAttribute('data-en-aria-label',en);
+    btn.setAttribute('aria-label',say(zh,en));
+  }
+}
+document.querySelector('[data-theme-toggle]')?.addEventListener('click',()=>{
+  root.dataset.theme=theme()==='dark'?'light':'dark';
+  try{localStorage.setItem('yk-theme',theme())}catch{}
+  const url=new URL(location.href);
+  if(url.searchParams.has('theme')){url.searchParams.set('theme',theme());history.replaceState(null,'',url)}
+  syncTheme();
+});
+syncTheme();
 function syncLanguage(){
   const lang=language();root.lang=lang==='en'?'en':'zh';
   document.title=document.body.dataset[lang==='en'?'titleEn':'titleZh'];

@@ -7,7 +7,7 @@ const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8').replace(/^\uF
 const media=read('content/gallery.json');
 const out=path.join(root,'public');
 fs.mkdirSync(out,{recursive:true});
-const VERSION='20261009-r4';
+const VERSION='20261208-r1';
 const escape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const l=(zh,en)=>({zh,en});
 const t=(zh,en)=>{const v=typeof zh==='object'?zh:l(zh,en);return `<span class="lang-zh">${escape(v.zh)}</span><span class="lang-en" lang="en">${escape(v.en)}</span>`};
@@ -32,7 +32,7 @@ const crumbs=(parent,href,current)=>`<nav class="breadcrumbs" ${attr('aria-label
 function navigation() {
  return `<a class="skip-link" href="#main">${t('跳到正文','Skip to content')}</a>
 <header class="site-header" id="site-header"><div class="nav-shell">
- <a class="site-mark" href="index.html" ${attr('aria-label','孔一宸 · 首页','Yichen Kong · Home')}>${img('assets/covers/logo.webp',l('个人标志','Personal logo'),'width="789" height="497" fetchpriority="high"')}</a>
+ <a class="site-mark" href="index.html" ${attr('aria-label','孔一宸 · 首页','Yichen Kong · Home')}>${img('assets/logo/LapLab_Golden_color.svg',l('个人标志','Personal logo'),'width="1024" height="1024" fetchpriority="high"')}</a>
  <nav id="site-menu" class="site-menu" ${attr('aria-label','主导航','Main navigation')}>
   <a class="nav-link" href="index.html#about">${t('个人简介','About')}</a>
   <div class="nav-group" data-nav-group><button class="nav-disclosure" aria-expanded="false" aria-controls="project-menu">${t('项目','Projects')}<i class="chevron" aria-hidden="true"></i></button>
@@ -44,7 +44,8 @@ function navigation() {
   </div>
   <a class="nav-link" href="discussion.html">${t('留言与讨论','Discussion')}</a><a class="nav-link" href="index.html#contact">${t('联系','Contact')}</a>
  </nav>
- <div class="nav-tools"><button class="language-toggle" data-language-toggle ${attr('aria-label','切换为英文','Switch to Chinese')}><span data-lang-code="zh">中</span><span aria-hidden="true"> / </span><span data-lang-code="en">EN</span></button>
+ <div class="nav-tools"><button type="button" class="theme-toggle" data-theme-toggle ${attr('aria-label','切换为亮色主题','Switch to light theme')}><svg class="theme-icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="theme-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+ <button class="language-toggle" data-language-toggle ${attr('aria-label','切换为英文','Switch to Chinese')}><span data-lang-code="zh">中</span><span aria-hidden="true"> / </span><span data-lang-code="en">EN</span></button>
  <button class="menu-toggle" aria-controls="site-menu" aria-expanded="false" ${attr('aria-label','打开导航菜单','Open navigation menu')}><span></span><span></span></button></div>
 </div></header>`;
 }
@@ -71,17 +72,17 @@ function page(file,title,body,{home=false,desc,extraHead=''}={}) {
  const zhTitle=`${title.zh} | Yichen Kong`;
  const enTitle=title.en==='Yichen Kong'?'Yichen Kong':`${title.en} | Yichen Kong`;
  const html=`<!doctype html>
-<html lang="zh-CN" data-lang="zh"${home?' class="home-page"':''}>
+<html lang="zh-CN" data-lang="zh" data-theme="dark"${home?' class="home-page"':''}>
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <title>${escape(zhTitle)}</title>
  <meta name="description" content="${escape(desc?.zh||title.zh)}">
- <meta name="theme-color" content="#030507"><meta name="color-scheme" content="dark">
+ <meta name="theme-color" content="#030507"><meta name="color-scheme" content="dark light">
  <meta property="og:title" content="${escape(title.zh)} | Yichen Kong"><meta property="og:image" content="https://yichen-kong.github.io/assets/covers/logo.webp"><meta property="og:type" content="website">
  <link rel="canonical" href="https://yichen-kong.github.io/${file==='index.html'?'':file}">
- <link rel="icon" href="assets/covers/favicon.png" type="image/png">
+ <link rel="icon" href="assets/logo/LapLab_Golden_color.svg" type="image/svg+xml">
  <link rel="stylesheet" href="css/site.css?v=${VERSION}">${extraHead}
- <script>try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('yk-lang');if(l==='en'){document.documentElement.dataset.lang='en';document.documentElement.lang='en';}else{document.documentElement.dataset.lang='zh';document.documentElement.lang='zh-CN';}}catch(e){}</script>
+ <script>try{var p=new URLSearchParams(location.search);var l=p.get('lang')||localStorage.getItem('yk-lang');if(l==='en'){document.documentElement.dataset.lang='en';document.documentElement.lang='en';}else{document.documentElement.dataset.lang='zh';document.documentElement.lang='zh-CN';}var th=p.get('theme')||localStorage.getItem('yk-theme');if(th==='light'){document.documentElement.dataset.theme='light';var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.content='#f6f8fa';}else{document.documentElement.dataset.theme='dark';}}catch(e){}</script>
 </head>
 <body data-page="${file}" data-title-zh="${escape(zhTitle)}" data-title-en="${escape(enTitle)}">
 ${navigation()}<main id="main">${body}</main>${footer()}${dialogs()}
@@ -98,7 +99,7 @@ const albumCover=group=>{const item=itemsById[group.itemIds[0]];return `<a class
 
 // HOME: each introduction is a viewport, not a grid of project cards.
 const logoLockup=`<div class="identity-lockup reveal">
- ${img('assets/covers/logo.webp',l('LapLab 标志','LapLab logo'),'class="cover-logo" width="789" height="497" fetchpriority="high"')}
+ ${img('assets/logo/LapLab_Golden_color.svg',l('LapLab 标志','LapLab logo'),'class="cover-logo" width="1024" height="1024" fetchpriority="high"')}
  <div class="identity-text"><h1>孔一宸</h1><p class="latin-name">YICHEN KONG</p>${para(site.location,'location')}${actions(button(l('了解我的 LOGO 与名称','About the logo & name'),'identity.html'))}</div></div>`;
 let home=`<section class="scene identity-scene" id="profile">${cover('earth-sunset','center 63%',true)}<div class="scene-shade"></div><div class="scene-inner">${logoLockup}</div><a class="scroll-next" href="#about" ${attr('aria-label','下一页：个人简介','Next: about me')}><span></span></a></section>`;
 home+=`<section class="scene about-scene" id="about">${cover('earth-blue','center 70%')}<div class="scene-shade"></div><div class="scene-inner about-layout"><div class="portrait-wrap reveal">${img('assets/covers/portrait-1280.webp',l('孔一宸','Yichen Kong'),'width="1706" height="1279" class="portrait" loading="lazy" srcset="assets/covers/portrait-640.webp 640w, assets/covers/portrait-1280.webp 1280w" sizes="(max-width:760px) 82vw, 38vw"')}</div><div class="about-copy reveal">${para(l('个人简介','About'),'eyebrow')}${heading(l('我目前仍是高中生。','I am currently a high school student.'),'h2')}${actions(button(l('查看简历','View CV'),'resume.html')+button(l('查看项目','View projects'),'#recoverable')+button(l('联系方式','Contact'),'#contact'))}</div></div></section>`;
@@ -123,8 +124,9 @@ page('index.html',l('孔一宸','Yichen Kong'),home,{home:true});
 
 // LOGO STORY — transcribed from the supplied Word document, not reinvented.
 let identity=`<section class="page-intro"><div class="container">${crumbs(l('个人简介','About'),'index.html#about',l('LOGO 与名称','Logo & name'))}${para(l('个人标志','Personal identity'),'eyebrow')}${heading(l('我的 LOGO 与名称','My logo & name'),'h1')}${para(l('研驰宸迹 · Chen LapLab','Chen LapLab · 研驰宸迹'),'lead')}</div></section>`;
-identity+=section('names',l('名称','Names'),`<div class="identity-grid"><div class="prose">${heading(l('研驰宸迹','研驰宸迹'),'h3')}${para(l('这是我在 B 站、知乎、嘉立创开源硬件平台等国内网站使用的昵称。“研”代表科研科创，“驰”代表我对汽车、赛车和骑行的热爱，“宸”取自我的名字。与“宸迹”组合，表达追寻理想、走出自己人生轨迹的愿望。','This is the name I use on Chinese platforms including Bilibili, Zhihu and the JLCPCB open-source hardware community. “研” refers to research, “驰” to my interest in cars, motorsport and cycling, and “宸” comes from my name. Together, the name expresses my wish to follow my interests and find my own path.'))}${heading(l('Chen LapLab','Chen LapLab'),'h3')}${para(l('在 YouTube、GitHub 等国际网站，我使用 Chen LapLab、Chen_LapLab 或 LapLab。“Chen”是“宸”的拼音；“Lap”是一圈，来自赛车运动；“Lab”是 Laboratory 的缩写。','On international platforms such as YouTube and GitHub, I use Chen LapLab, Chen_LapLab or LapLab. Chen is the pinyin of 宸, Lap is the unit of a racing circuit, and Lab is short for laboratory.'))}</div><figure class="brand-figure">${img('assets/covers/logo.webp',l('LapLab 标志','LapLab logo'),'width="789" height="497" loading="lazy"')}</figure></div>`);
-identity+=section('symbol',l('标志','The mark'),`<div class="prose">${para(l('“Lap”与“Lab”的外形接近。左边的 L 借用了内燃机转速表的分段显示方式，颜色由低转速向高转速变化；右边分别是“ap”和“ab”。右下角为了视觉平衡，没有严格保持对称。','Lap and Lab have similar letterforms. The L on the left borrows the segmented display of an engine tachometer, with colors progressing from low to high revs. The right-hand forms are “ap” and “ab”; the lower-right corner departs from strict symmetry for visual balance.'))}${para(l('灵感来自数字分段式和液晶光条式仪表：从 Daytona、Corvette C4、Soarer、S2000，到 Reventón、RS6/7、720S、F80 和赛车方向盘。它们清晰、快速的转速显示，是我喜欢的设计。下方两张拼图来自我提供的说明文档，作为设计参考。','The inspiration is segmented digital and LCD-bar instrumentation: Daytona, Corvette C4, Soarer and S2000, followed by Reventón, RS6/7, 720S, F80 and racing steering wheels. I like their quick, readable RPM displays. The following collages are references included in my supplied design notes.'))}</div><div class="collage-gallery">${media.branding.filter(i=>i.id.includes('collage')).map(i=>`<figure>${simpleImage(i.src,l('仪表设计参考拼图','Instrument design reference collage'),i.width,i.height)}<figcaption>${t('图源：本人提供的 LOGO 说明文档；拼图中的参考图片非本人拍摄。','Source: my logo design notes; the reference photographs in the collages were not taken by me.')}</figcaption></figure>`).join('')}</div>${note(l('这些参考图片只用于说明标志的设计来源。','These reference images illustrate the origins of the mark.'))}`);
+identity+=section('names',l('名称','Names'),`<div class="identity-grid"><div class="prose">${heading(l('研驰宸迹','研驰宸迹'),'h3')}${para(l('这是我在 B 站、知乎、嘉立创开源硬件平台等国内网站使用的昵称。“研”代表科研科创，“驰”代表我对汽车、赛车和骑行的热爱，“宸”取自我的名字。与“宸迹”组合，表达追寻理想、走出自己人生轨迹的愿望。','This is the name I use on Chinese platforms including Bilibili, Zhihu and the JLCPCB open-source hardware community. “研” refers to research, “驰” to my interest in cars, motorsport and cycling, and “宸” comes from my name. Together, the name expresses my wish to follow my interests and find my own path.'))}${heading(l('Chen LapLab','Chen LapLab'),'h3')}${para(l('在 YouTube、GitHub 等国际网站，我使用 Chen LapLab、Chen_LapLab 或 LapLab。“Chen”是“宸”的拼音；“Lap”是一圈，来自赛车运动；“Lab”是 Laboratory 的缩写。','On international platforms such as YouTube and GitHub, I use Chen LapLab, Chen_LapLab or LapLab. Chen is the pinyin of 宸, Lap is the unit of a racing circuit, and Lab is short for laboratory.'))}</div><figure class="brand-figure">${img('assets/logo/LapLab_Golden_color.svg',l('LapLab 标志','LapLab logo'),'width="1024" height="1024" loading="lazy"')}</figure></div>`);
+const logoVariants=`<div class="logo-variants"><figure class="logo-variant-card logo-mono-card">${img('assets/logo/LapLab_Golden_white.svg',l('LapLab 黑白标志','LapLab monochrome logo'),'class="theme-dark-only" width="1024" height="1024" loading="lazy"')}${img('assets/logo/LapLab_Golden_black.svg',l('LapLab 黑白标志','LapLab monochrome logo'),'class="theme-light-only" width="1024" height="1024" loading="lazy"')}</figure><figure class="logo-variant-card logo-drafting-card">${img('assets/logo/LapLab_Golden_Drafting_Black.svg',l('LapLab 制图草图标志','LapLab drafting logo'),'class="theme-dark-only" width="891" height="591" loading="lazy"')}${img('assets/logo/LapLab_Golden_Drafting_White.svg',l('LapLab 制图草图标志','LapLab drafting logo'),'class="theme-light-only" width="891" height="591" loading="lazy"')}</figure></div>`;
+identity+=section('symbol',l('标志','The mark'),`<div class="prose">${para(l('“Lap”与“Lab”的外形接近。左边的 L 借用了内燃机转速表的分段显示方式，颜色由低转速向高转速变化；右边分别是“ap”和“ab”。右下角为了视觉平衡，没有严格保持对称。','Lap and Lab have similar letterforms. The L on the left borrows the segmented display of an engine tachometer, with colors progressing from low to high revs. The right-hand forms are “ap” and “ab”; the lower-right corner departs from strict symmetry for visual balance.'))}${para(l('灵感来自数字分段式和液晶光条式仪表：从 Daytona、Corvette C4、Soarer、S2000，到 Reventón、RS6/7、720S、F80 和赛车方向盘。它们清晰、快速的转速显示，是我喜欢的设计。下方两张拼图来自我提供的说明文档，作为设计参考。','The inspiration is segmented digital and LCD-bar instrumentation: Daytona, Corvette C4, Soarer and S2000, followed by Reventón, RS6/7, 720S, F80 and racing steering wheels. I like their quick, readable RPM displays. The following collages are references included in my supplied design notes.'))}</div>${logoVariants}<div class="collage-gallery">${media.branding.filter(i=>i.id.includes('collage')).map(i=>`<figure>${simpleImage(i.src,l('仪表设计参考拼图','Instrument design reference collage'),i.width,i.height)}<figcaption>${t('图源：本人提供的 LOGO 说明文档；拼图中的参考图片非本人拍摄。','Source: my logo design notes; the reference photographs in the collages were not taken by me.')}</figcaption></figure>`).join('')}</div>${note(l('这些参考图片只用于说明标志的设计来源。','These reference images illustrate the origins of the mark.'))}`);
 page('identity.html',l('我的 LOGO 与名称','My logo & name'),identity);
 
 // CV — both languages always available, high fidelity previews without PDF plugin.
