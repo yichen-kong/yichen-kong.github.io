@@ -1,0 +1,7 @@
+name = "yk-site-analytics"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "ANALYTICS_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

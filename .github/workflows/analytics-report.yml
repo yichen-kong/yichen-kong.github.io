@@ -32,13 +32,13 @@ jobs:
       - name: Check required configuration
         id: config
         env:
-          UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
-          UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
+          ANALYTICS_ENDPOINT: ${{ vars.ANALYTICS_ENDPOINT }}
+          ANALYTICS_API_KEY: ${{ secrets.ANALYTICS_API_KEY }}
           MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
         run: |
-          if [ -z "$UMAMI_WEBSITE_ID" ] || [ -z "$UMAMI_API_KEY" ] || [ -z "$MAIL_PASSWORD" ]; then
+          if [ -z "$ANALYTICS_ENDPOINT" ] || [ -z "$ANALYTICS_API_KEY" ] || [ -z "$MAIL_PASSWORD" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Analytics secrets/vars not configured yet. Skipping report."
+            echo "Analytics endpoint/secrets not configured yet. Skipping report."
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
@@ -52,8 +52,8 @@ jobs:
       - name: Generate analytics report
         if: steps.config.outputs.ready == 'true'
         env:
-          UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
-          UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
+          ANALYTICS_ENDPOINT: ${{ vars.ANALYTICS_ENDPOINT }}
+          ANALYTICS_API_KEY: ${{ secrets.ANALYTICS_API_KEY }}
           REPORT_MODE: ${{ inputs.report_mode || 'auto' }}
         run: node scripts/generate-analytics-report.mjs
 

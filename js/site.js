@@ -206,8 +206,19 @@ function utcClock(){
   document.querySelectorAll('[data-utc-time]').forEach(el=>el.textContent=new Date().toISOString().replace('T',' ').slice(0,19)+' UTC');
 }
 utcClock();if(document.querySelector('[data-utc-time]'))setInterval(utcClock,1000);
+const analyticsEndpoint=document.querySelector('meta[name="analytics-endpoint"]')?.content;
+function sendAnalytics(payload){
+  if(!analyticsEndpoint)return;
+  try{
+    const body=JSON.stringify(payload);
+    if(navigator.sendBeacon){navigator.sendBeacon(`${analyticsEndpoint}/collect`,new Blob([body],{type:'application/json'}));}
+    else{fetch(`${analyticsEndpoint}/collect`,{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{});}
+  }catch{}
+}
+sendAnalytics({type:'pageview',path:location.pathname||'/index.html',referrer:document.referrer||'',lang:navigator.language||''});
 function trackEvent(name,data){
   try{window.umami?.track?.(name,data)}catch{}
+  sendAnalytics({type:name,...data});
 }
 document.addEventListener('click',e=>{
   const pano=e.target.closest('[data-open-panorama]');

@@ -43,6 +43,7 @@ jobs:
     - name: Generate static pages
       env:
         UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
+        ANALYTICS_ENDPOINT: ${{ vars.ANALYTICS_ENDPOINT }}
       run: |
         node scripts/build.mjs
         node scripts/check.mjs public
