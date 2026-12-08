@@ -78,8 +78,11 @@ function page(file,title,body,{home=false,desc,extraHead=''}={}) {
  <title>${escape(zhTitle)}</title>
  <meta name="description" content="${escape(desc?.zh||title.zh)}">
  <meta name="theme-color" content="#030507"><meta name="color-scheme" content="dark light">
+ <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+ <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+ <meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+ <meta name="baiduspider" content="noindex, nofollow, noarchive">
  <meta property="og:title" content="${escape(title.zh)} | Yichen Kong"><meta property="og:image" content="https://yichen-kong.github.io/assets/covers/logo.webp"><meta property="og:type" content="website">
- <link rel="canonical" href="https://yichen-kong.github.io/${file==='index.html'?'':file}">
  <link rel="icon" href="assets/logo/LapLab_Golden_color.svg" type="image/svg+xml">
  <link rel="stylesheet" href="css/site.css?v=${VERSION}">${extraHead}
  <script>try{var p=new URLSearchParams(location.search);var l=p.get('lang')||localStorage.getItem('yk-lang');if(l==='en'){document.documentElement.dataset.lang='en';document.documentElement.lang='en';}else{document.documentElement.dataset.lang='zh';document.documentElement.lang='zh-CN';}var th=p.get('theme')||localStorage.getItem('yk-theme');if(th==='light'){document.documentElement.dataset.theme='light';var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.content='#f6f8fa';}else{document.documentElement.dataset.theme='dark';}}catch(e){}</script>
@@ -197,6 +200,7 @@ if(fs.existsSync(snapshotFile)){
  fs.copyFileSync(snapshotFile,path.join(out,'assets/data/discussions.json'));
 }
 for(const file of pages)fs.copyFileSync(path.join(root,file),path.join(out,file));
+if(fs.existsSync(path.join(root,'robots.txt')))fs.copyFileSync(path.join(root,'robots.txt'),path.join(out,'robots.txt'));
 fs.writeFileSync(path.join(out,'.nojekyll'),'');
 fs.writeFileSync(path.join(root,'content/generated-pages.json'),JSON.stringify(pages,null,2)+'\n');
 console.log(`Built ${pages.length} UTF-8 pages into public/.`);
