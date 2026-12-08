@@ -71,6 +71,8 @@ const pages=[];
 function page(file,title,body,{home=false,desc,extraHead=''}={}) {
  const zhTitle=`${title.zh} | Yichen Kong`;
  const enTitle=title.en==='Yichen Kong'?'Yichen Kong':`${title.en} | Yichen Kong`;
+ const umamiId=process.env.UMAMI_WEBSITE_ID||site.umamiWebsiteId||'';
+ const umamiTag=umamiId?`\n <script defer src="https://cloud.umami.is/script.js" data-website-id="${escape(umamiId)}"></script>`:'';
  const html=`<!doctype html>
 <html lang="zh-CN" data-lang="zh" data-theme="dark"${home?' class="home-page"':''}>
 <head>
@@ -84,7 +86,7 @@ function page(file,title,body,{home=false,desc,extraHead=''}={}) {
  <meta name="baiduspider" content="noindex, nofollow, noarchive">
  <meta property="og:title" content="${escape(title.zh)} | Yichen Kong"><meta property="og:image" content="https://yichen-kong.github.io/assets/covers/logo.webp"><meta property="og:type" content="website">
  <link rel="icon" href="assets/logo/LapLab_Golden_color.svg" type="image/svg+xml">
- <link rel="stylesheet" href="css/site.css?v=${VERSION}">${extraHead}
+ <link rel="stylesheet" href="css/site.css?v=${VERSION}">${extraHead}${umamiTag}
  <script>try{var p=new URLSearchParams(location.search);var l=p.get('lang')||localStorage.getItem('yk-lang');if(l==='en'){document.documentElement.dataset.lang='en';document.documentElement.lang='en';}else{document.documentElement.dataset.lang='zh';document.documentElement.lang='zh-CN';}var th=p.get('theme')||localStorage.getItem('yk-theme');if(th==='light'){document.documentElement.dataset.theme='light';var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.content='#f6f8fa';}else{document.documentElement.dataset.theme='dark';}}catch(e){}</script>
 </head>
 <body data-page="${file}" data-title-zh="${escape(zhTitle)}" data-title-en="${escape(enTitle)}">

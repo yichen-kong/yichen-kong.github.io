@@ -1,0 +1,72 @@
+name: Daily Analytics Email Report
+
+on:
+  schedule:
+    # 21:30 UTC == 05:30 Beijing Time (UTC+8) every day
+    - cron: '30 21 * * *'
+  workflow_dispatch:
+    inputs:
+      report_mode:
+        description: 'Report mode (auto = daily + Mon weekly + 1st monthly)'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - all
+          - daily
+          - weekly
+          - monthly
+
+permissions:
+  contents: read
+
+jobs:
+  send-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Check required configuration
+        id: config
+        env:
+          UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
+          UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+        run: |
+          if [ -z "$UMAMI_WEBSITE_ID" ] || [ -z "$UMAMI_API_KEY" ] || [ -z "$MAIL_PASSWORD" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Analytics secrets/vars not configured yet. Skipping report."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        if: steps.config.outputs.ready == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Generate analytics report
+        if: steps.config.outputs.ready == 'true'
+        env:
+          UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
+          UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
+          REPORT_MODE: ${{ inputs.report_mode || 'auto' }}
+        run: node scripts/generate-analytics-report.mjs
+
+      - name: Send email via 163 SMTP
+        if: steps.config.outputs.ready == 'true'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.163.com
+          server_port: 465
+          secure: true
+          username: 13997320897@163.com
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: file://report-subject.txt
+          to: 13997320897@163.com
+          from: Yichen Kong Site Analytics <13997320897@163.com>
+          html_body: file://report-body.html

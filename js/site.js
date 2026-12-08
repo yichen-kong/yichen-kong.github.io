@@ -206,3 +206,17 @@ function utcClock(){
   document.querySelectorAll('[data-utc-time]').forEach(el=>el.textContent=new Date().toISOString().replace('T',' ').slice(0,19)+' UTC');
 }
 utcClock();if(document.querySelector('[data-utc-time]'))setInterval(utcClock,1000);
+function trackEvent(name,data){
+  try{window.umami?.track?.(name,data)}catch{}
+}
+document.addEventListener('click',e=>{
+  const pano=e.target.closest('[data-open-panorama]');
+  if(pano){trackEvent('panorama_open',{file:'xining-panorama'});return}
+  const link=e.target.closest('a[href]');
+  if(!link)return;
+  const href=link.getAttribute('href')||'';
+  const file=href.split(/[?#]/)[0].split('/').pop()||href;
+  if(link.hasAttribute('download'))trackEvent('download',{file});
+  else if(href.includes('/releases/download/'))trackEvent('original_download',{file});
+  else if(/\.pdf(?:$|[?#])/i.test(href))trackEvent('pdf_open',{file});
+});
