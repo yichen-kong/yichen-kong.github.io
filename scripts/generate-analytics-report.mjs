@@ -18,6 +18,7 @@ function toBeijingDateParts(utcMs = Date.now()) {
     year: d.getUTCFullYear(),
     month: d.getUTCMonth() + 1,
     day: d.getUTCDate(),
+    hour: d.getUTCHours(),
     weekday: d.getUTCDay(), // 0=Sun, 1=Mon
     isoDate: d.toISOString().slice(0, 10),
   };
@@ -118,16 +119,18 @@ async function main() {
   const yesterday = addDays(today.year, today.month, today.day, -1);
 
   const periods = [];
+  const isEvening = REPORT_MODE === 'auto' && today.hour >= 20;
+  const dailyDate = isEvening ? today : yesterday;
   const includeDaily = REPORT_MODE === 'auto' || REPORT_MODE === 'all' || REPORT_MODE === 'daily';
-  const includeWeekly = REPORT_MODE === 'all' || REPORT_MODE === 'weekly' || (REPORT_MODE === 'auto' && today.weekday === 1);
-  const includeMonthly = REPORT_MODE === 'all' || REPORT_MODE === 'monthly' || (REPORT_MODE === 'auto' && today.day === 1);
+  const includeWeekly = REPORT_MODE === 'all' || REPORT_MODE === 'weekly' || (REPORT_MODE === 'auto' && !isEvening && today.weekday === 1);
+  const includeMonthly = REPORT_MODE === 'all' || REPORT_MODE === 'monthly' || (REPORT_MODE === 'auto' && !isEvening && today.day === 1);
 
   if (includeDaily) {
     periods.push({
       tag: '日报',
-      label: `日报 · ${yesterday.isoDate} (北京时间)`,
-      startDate: yesterday.isoDate,
-      endDate: yesterday.isoDate,
+      label: `${isEvening ? '今日截至23:00实时日报' : '日报'} · ${dailyDate.isoDate} (北京时间)`,
+      startDate: dailyDate.isoDate,
+      endDate: dailyDate.isoDate,
     });
   }
 

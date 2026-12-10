@@ -176,4 +176,17 @@ export default {
 
     return new Response('Not Found', { status: 404, headers: corsHeaders(origin) });
   },
+
+  async scheduled(_event, env) {
+    if (!env.GITHUB_TOKEN) return;
+    await fetch('https://api.github.com/repos/yichen-kong/yichen-kong.github.io/actions/workflows/analytics-report.yml/dispatches', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'yk-site-analytics-worker',
+      },
+      body: JSON.stringify({ ref: 'main', inputs: { report_mode: 'auto' } }),
+    });
+  },
 };
