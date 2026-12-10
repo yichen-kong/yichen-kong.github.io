@@ -211,8 +211,9 @@ function sendAnalytics(payload){
   if(!analyticsEndpoint)return;
   try{
     const body=JSON.stringify(payload);
-    if(navigator.sendBeacon){navigator.sendBeacon(`${analyticsEndpoint}/collect`,new Blob([body],{type:'application/json'}));}
-    else{fetch(`${analyticsEndpoint}/collect`,{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{});}
+    fetch(`${analyticsEndpoint}/collect`,{method:'POST',body,keepalive:true}).catch(()=>{
+      if(navigator.sendBeacon)navigator.sendBeacon(`${analyticsEndpoint}/collect`,body);
+    });
   }catch{}
 }
 sendAnalytics({type:'pageview',path:location.pathname||'/index.html',referrer:document.referrer||'',lang:navigator.language||''});

@@ -7,7 +7,7 @@ const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8').replace(/^\uF
 const media=read('content/gallery.json');
 const out=path.join(root,'public');
 fs.mkdirSync(out,{recursive:true});
-const VERSION='20261208-r1';
+const VERSION='20261210-r1';
 const escape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const l=(zh,en)=>({zh,en});
 const t=(zh,en)=>{const v=typeof zh==='object'?zh:l(zh,en);return `<span class="lang-zh">${escape(v.zh)}</span><span class="lang-en" lang="en">${escape(v.en)}</span>`};
