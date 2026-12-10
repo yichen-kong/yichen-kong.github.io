@@ -163,7 +163,7 @@ async function main() {
   }
 
   const tags = periods.map((p) => p.tag).join(' + ');
-  const subject = `yichen-kong.github.io 访客统计${tags} (${yesterday.isoDate})`;
+  const subject = `yichen-kong.github.io 访客统计${tags} (${dailyDate.isoDate})`;
   const html = `<!doctype html>
 <html lang="zh-CN">
 <body style="margin:0;padding:20px;background:#ffffff;font-family:Arial,'PingFang SC','Microsoft YaHei',sans-serif;color:#11161d;line-height:1.6;">
