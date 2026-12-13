@@ -72,6 +72,47 @@ function renderTable(title, obj, emptyText = '暂无数据') {
   </div>`;
 }
 
+function renderVisitors(visitors = []) {
+  if (!visitors.length) {
+    return `<div style="margin:16px 0;">
+      <h3 style="margin:0 0 8px;font-size:14px;color:#11161d;">按设备归类的访客明细</h3>
+      <div style="padding:10px;font-size:13px;color:#87929f;background:#fff;border:1px solid #e3e8ef;">暂无数据</div>
+    </div>`;
+  }
+
+  const cards = visitors
+    .slice(0, 30)
+    .map((v, idx) => {
+      const loc = [v.country, v.region, v.city].filter(Boolean).join(' · ') || '未知地区';
+      const timeRange = v.firstSeen === v.lastSeen ? v.firstSeen : `${v.firstSeen}–${v.lastSeen}`;
+      const isProxy = v.proxy && v.proxy.includes('代理');
+      const badgeStyle = isProxy
+        ? 'background:#fff3cd;color:#8a5300;border:1px solid #f0d58c;'
+        : 'background:#e8f5e9;color:#1b5e20;border:1px solid #b7dfb9;';
+      const proxyText = v.proxyReason ? `${v.proxy}（${v.proxyReason}）` : v.proxy || '直连/常规网络';
+      const deviceInfo = [v.device, v.os, v.browser, v.screen ? `屏幕 ${v.screen}` : ''].filter(Boolean).join(' / ');
+      const pagesHtml = (v.pages || []).length ? escapeHtml(v.pages.join(' , ')) : '无';
+      const filesHtml = (v.files || []).length ? escapeHtml(v.files.join(' , ')) : '无';
+
+      return `<div style="padding:10px 12px;margin-bottom:10px;background:#fff;border:1px solid #e3e8ef;border-radius:6px;font-size:12px;line-height:1.7;">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+          <strong style="color:#11161d;">设备 #${idx + 1}（${escapeHtml(v.id || '')}）· ${escapeHtml(v.date || '')} ${escapeHtml(timeRange || '')}</strong>
+          <span style="padding:1px 7px;border-radius:4px;font-size:11px;${badgeStyle}">${escapeHtml(proxyText)}</span>
+        </div>
+        <div style="color:#3d4754;"><b>地区与网络：</b>${escapeHtml(loc)} ｜ 运营商：${escapeHtml(v.isp || '未知')}</div>
+        <div style="color:#3d4754;"><b>设备环境：</b>${escapeHtml(deviceInfo)} ｜ 语言：${escapeHtml(v.lang || '未知')}${v.tz ? ` ｜ 时区：${escapeHtml(v.tz)}` : ''}</div>
+        <div style="color:#3d4754;word-break:break-all;"><b>浏览页面（${v.pv || 0} 次）：</b>${pagesHtml}</div>
+        <div style="color:#3d4754;word-break:break-all;"><b>下载 / 文件查看：</b>${filesHtml}</div>
+      </div>`;
+    })
+    .join('');
+
+  return `<div style="margin:16px 0;">
+    <h3 style="margin:0 0 8px;font-size:14px;color:#11161d;">按设备归类的访客明细（同一设备合并显示）</h3>
+    ${cards}
+  </div>`;
+}
+
 async function fetchReport(startDate, endDate) {
   const url = `${ENDPOINT}/report?start=${encodeURIComponent(startDate)}&end=${encodeURIComponent(endDate)}`;
   const res = await fetch(url, {
@@ -96,10 +137,13 @@ async function buildPeriodSection(label, startDate, endDate) {
     <table style="width:100%;border-collapse:collapse;margin-bottom:16px;background:#fff;border:1px solid #e3e8ef;">
       <tr>
         <td style="padding:10px;text-align:center;border-right:1px solid #eef1f5;"><div style="font-size:11px;color:#5e6a78;">浏览量 (PV)</div><div style="font-size:20px;font-weight:700;color:#11161d;">${data.pv || 0}</div></td>
-        <td style="padding:10px;text-align:center;border-right:1px solid #eef1f5;"><div style="font-size:11px;color:#5e6a78;">独立访客 (UV)</div><div style="font-size:20px;font-weight:700;color:#11161d;">${data.uv || 0}</div></td>
+        <td style="padding:10px;text-align:center;border-right:1px solid #eef1f5;"><div style="font-size:11px;color:#5e6a78;">独立设备 (UV)</div><div style="font-size:20px;font-weight:700;color:#11161d;">${data.uv || 0}</div></td>
         <td style="padding:10px;text-align:center;"><div style="font-size:11px;color:#5e6a78;">下载 / 互动次数</div><div style="font-size:20px;font-weight:700;color:#11161d;">${totalDownloads}</div></td>
       </tr>
     </table>
+    ${renderVisitors(data.visitors)}
+    ${renderTable('网络类型（直连 vs 疑似代理/VPN）', data.networkTypes)}
+    ${renderTable('运营商 / 网络 (ISP)', data.isps)}
     ${renderTable('下载与互动事件总览', data.events)}
     ${renderTable('文件下载 / PDF 查看明细', data.files)}
     ${renderTable('访客国家 / 地区', data.countries)}
@@ -171,7 +215,6 @@ async function main() {
     <h1 style="margin:0 0 6px;font-size:20px;">个人主页访问与下载统计（${escapeHtml(tags)}）</h1>
     <p style="margin:0 0 20px;font-size:13px;color:#5e6a78;">站点：yichen-kong.github.io · 统计时区：北京时间 (UTC+8)</p>
     ${sections.join('\n')}
-    <p style="font-size:12px;color:#87929f;margin-top:24px;">由 Cloudflare Worker + GitHub Actions 自动生成并发送（全免费、无 Cookie）</p>
   </div>
 </body>
 </html>`;

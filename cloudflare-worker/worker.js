@@ -4,6 +4,10 @@ function beijingDate(ts = Date.now()) {
   return new Date(ts + BJ_OFFSET_MS).toISOString().slice(0, 10);
 }
 
+function beijingTime(ts = Date.now()) {
+  return new Date(ts + BJ_OFFSET_MS).toISOString().slice(11, 16);
+}
+
 function corsHeaders(origin) {
   return {
     'Access-Control-Allow-Origin': origin || '*',
@@ -28,9 +32,36 @@ function parseUA(ua = '') {
   return { device, browser, os };
 }
 
+const DATACENTER_RE =
+  /amazon|aws|google\s?cloud|digitalocean|vultr|linode|akamai|oracle|microsoft|azure|cloudflare|hetzner|ovh|m247|choopa|mullvad|hostinger|racknerd|bandwagon|dmit|zenlayer|cogent|leaseweb|datacamp|psychz|quadranet|server|hosting|vps|cloud|vpn|proxy/i;
+
+function detectProxy(cf = {}, lang = '', tz = '') {
+  const country = cf.country || '';
+  const org = cf.asOrganization || '';
+  const isChinaBrowser = /^zh/i.test(lang) || /Shanghai|Chongqing|Harbin|Urumqi/i.test(tz);
+  const isOverseasIp = country && country !== 'CN';
+  const isDatacenter = DATACENTER_RE.test(org);
+
+  if (isDatacenter && isChinaBrowser && isOverseasIp) {
+    return { label: '疑似代理/VPN', reason: '机房IP + 中文/东八区但IP在海外' };
+  }
+  if (isDatacenter) {
+    return { label: '疑似代理/VPN', reason: '云服务器/机房IP' };
+  }
+  if (isChinaBrowser && isOverseasIp) {
+    return { label: '疑似代理/VPN', reason: '中文/东八区但IP在海外' };
+  }
+  return { label: '直连/常规网络', reason: '' };
+}
+
 function inc(map, key, by = 1) {
   if (!key) return;
   map[key] = (map[key] || 0) + by;
+}
+
+function pushUnique(arr, val, max = 30) {
+  if (!val || arr.includes(val) || arr.length >= max) return;
+  arr.push(val);
 }
 
 async function sha256Short(text) {
@@ -58,7 +89,9 @@ export default {
         return new Response('Bad JSON', { status: 400, headers: corsHeaders(origin) });
       }
 
-      const today = beijingDate();
+      const now = Date.now();
+      const today = beijingDate(now);
+      const timeStr = beijingTime(now);
       const kvKey = `day:${today}`;
       const raw = await env.ANALYTICS_KV.get(kvKey, 'json');
       const data = raw || {
@@ -67,6 +100,8 @@ export default {
         countries: {},
         regions: {},
         cities: {},
+        isps: {},
+        networkTypes: {},
         pages: {},
         referrers: {},
         devices: {},
@@ -75,20 +110,63 @@ export default {
         languages: {},
         events: {},
         files: {},
+        visitors: {},
       };
+      data.isps ||= {};
+      data.networkTypes ||= {};
+      data.visitors ||= {};
 
       const cf = request.cf || {};
       const ua = request.headers.get('User-Agent') || '';
       const ip = request.headers.get('CF-Connecting-IP') || '0.0.0.0';
-      const visitorHash = await sha256Short(`${today}|${ip}|${ua}`);
+      const screen = String(payload.screen || '');
+      const lang = String(payload.lang || '');
+      const tz = String(payload.tz || '');
+      const { device, browser, os } = parseUA(ua);
+      const isp = cf.asOrganization || (cf.asn ? `AS${cf.asn}` : 'Unknown');
+      const proxy = detectProxy(cf, lang, tz);
+
+      // Group by device fingerprint (day + ip + ua + screen)
+      const visitorHash = await sha256Short(`${today}|${ip}|${ua}|${screen}`);
       if (!data.uvHashes.includes(visitorHash) && data.uvHashes.length < 5000) {
         data.uvHashes.push(visitorHash);
+      }
+
+      const visitorKeys = Object.keys(data.visitors);
+      if (!data.visitors[visitorHash] && visitorKeys.length < 300) {
+        data.visitors[visitorHash] = {
+          id: visitorHash.slice(0, 6),
+          firstSeen: timeStr,
+          lastSeen: timeStr,
+          country: cf.country || 'Unknown',
+          region: cf.region || cf.regionCode || '',
+          city: cf.city || '',
+          isp,
+          proxy: proxy.label,
+          proxyReason: proxy.reason,
+          device,
+          os,
+          browser,
+          screen,
+          lang,
+          tz,
+          pv: 0,
+          pages: [],
+          files: [],
+        };
+      }
+      const vRec = data.visitors[visitorHash];
+      if (vRec) {
+        vRec.lastSeen = timeStr;
+        if (screen && !vRec.screen) vRec.screen = screen;
+        if (tz && !vRec.tz) vRec.tz = tz;
       }
 
       const type = payload.type || 'pageview';
       if (type === 'pageview') {
         data.pv += 1;
-        inc(data.pages, payload.path || '/');
+        const pagePath = payload.path || '/';
+        inc(data.pages, pagePath);
         let ref = '(直接访问)';
         if (payload.referrer) {
           try {
@@ -101,11 +179,16 @@ export default {
         inc(data.countries, cf.country || 'Unknown');
         inc(data.regions, cf.region || cf.regionCode || 'Unknown');
         inc(data.cities, cf.city || 'Unknown');
-        const { device, browser, os } = parseUA(ua);
+        inc(data.isps, isp);
+        inc(data.networkTypes, proxy.label);
         inc(data.devices, device);
         inc(data.browsers, browser);
         inc(data.os, os);
-        inc(data.languages, payload.lang || 'Unknown');
+        inc(data.languages, lang || 'Unknown');
+        if (vRec) {
+          vRec.pv += 1;
+          pushUnique(vRec.pages, pagePath);
+        }
       } else {
         inc(data.events, type);
         if (payload.file) {
@@ -118,6 +201,7 @@ export default {
                   ? `[原图/大文件] ${payload.file}`
                   : `[${type}] ${payload.file}`;
           inc(data.files, label);
+          if (vRec) pushUnique(vRec.files, label);
         }
       }
 
@@ -139,6 +223,8 @@ export default {
         countries: {},
         regions: {},
         cities: {},
+        isps: {},
+        networkTypes: {},
         pages: {},
         referrers: {},
         devices: {},
@@ -147,6 +233,7 @@ export default {
         languages: {},
         events: {},
         files: {},
+        visitors: [],
       };
       const uvSet = new Set();
 
@@ -158,9 +245,28 @@ export default {
         if (dayData) {
           summary.pv += dayData.pv || 0;
           for (const h of dayData.uvHashes || []) uvSet.add(h);
-          for (const field of ['countries', 'regions', 'cities', 'pages', 'referrers', 'devices', 'browsers', 'os', 'languages', 'events', 'files']) {
+          for (const field of [
+            'countries',
+            'regions',
+            'cities',
+            'isps',
+            'networkTypes',
+            'pages',
+            'referrers',
+            'devices',
+            'browsers',
+            'os',
+            'languages',
+            'events',
+            'files',
+          ]) {
             for (const [k, v] of Object.entries(dayData[field] || {})) {
               inc(summary[field], k, v);
+            }
+          }
+          for (const v of Object.values(dayData.visitors || {})) {
+            if (summary.visitors.length < 100) {
+              summary.visitors.push({ date: dayStr, ...v });
             }
           }
         }
@@ -170,7 +276,7 @@ export default {
 
       return new Response(JSON.stringify(summary), {
         status: 200,
-        headers: { 'Content-Type': 'application/json', ...corsHeaders(origin) },
+        headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders(origin) },
       });
     }
 

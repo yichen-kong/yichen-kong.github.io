@@ -207,16 +207,21 @@ function utcClock(){
 }
 utcClock();if(document.querySelector('[data-utc-time]'))setInterval(utcClock,1000);
 const analyticsEndpoint=document.querySelector('meta[name="analytics-endpoint"]')?.content;
+function clientMeta(){
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch{}
+  const scr=(typeof screen!=='undefined'&&screen.width&&screen.height)?`${screen.width}x${screen.height}`:'';
+  return {lang:navigator.language||'',tz,screen:scr};
+}
 function sendAnalytics(payload){
   if(!analyticsEndpoint)return;
   try{
-    const body=JSON.stringify(payload);
+    const body=JSON.stringify({...clientMeta(),...payload});
     fetch(`${analyticsEndpoint}/collect`,{method:'POST',body,keepalive:true}).catch(()=>{
       if(navigator.sendBeacon)navigator.sendBeacon(`${analyticsEndpoint}/collect`,body);
     });
   }catch{}
 }
-sendAnalytics({type:'pageview',path:location.pathname||'/index.html',referrer:document.referrer||'',lang:navigator.language||''});
+sendAnalytics({type:'pageview',path:location.pathname||'/index.html',referrer:document.referrer||''});
 function trackEvent(name,data){
   try{window.umami?.track?.(name,data)}catch{}
   sendAnalytics({type:name,...data});
