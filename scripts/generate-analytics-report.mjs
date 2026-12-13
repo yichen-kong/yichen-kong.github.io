@@ -119,16 +119,16 @@ async function main() {
   const yesterday = addDays(today.year, today.month, today.day, -1);
 
   const periods = [];
-  const isEvening = REPORT_MODE === 'auto' && today.hour >= 20;
-  const dailyDate = isEvening ? today : yesterday;
-  const includeDaily = REPORT_MODE === 'auto' || REPORT_MODE === 'all' || REPORT_MODE === 'daily';
-  const includeWeekly = REPORT_MODE === 'all' || REPORT_MODE === 'weekly' || (REPORT_MODE === 'auto' && !isEvening && today.weekday === 1);
-  const includeMonthly = REPORT_MODE === 'all' || REPORT_MODE === 'monthly' || (REPORT_MODE === 'auto' && !isEvening && today.day === 1);
+  const isToday = REPORT_MODE === 'today' || (REPORT_MODE === 'auto' && today.hour >= 20);
+  const dailyDate = isToday ? today : yesterday;
+  const includeDaily = REPORT_MODE === 'auto' || REPORT_MODE === 'all' || REPORT_MODE === 'daily' || REPORT_MODE === 'today';
+  const includeWeekly = REPORT_MODE === 'all' || REPORT_MODE === 'weekly' || (REPORT_MODE === 'auto' && !isToday && today.weekday === 1);
+  const includeMonthly = REPORT_MODE === 'all' || REPORT_MODE === 'monthly' || (REPORT_MODE === 'auto' && !isToday && today.day === 1);
 
   if (includeDaily) {
     periods.push({
       tag: '日报',
-      label: `${isEvening ? '今日截至23:00实时日报' : '日报'} · ${dailyDate.isoDate} (北京时间)`,
+      label: `${isToday ? '今日实时日报' : '日报'} · ${dailyDate.isoDate} (北京时间)`,
       startDate: dailyDate.isoDate,
       endDate: dailyDate.isoDate,
     });
