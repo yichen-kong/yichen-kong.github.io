@@ -109,7 +109,7 @@ if('IntersectionObserver' in window&&!reduce.matches){
   document.body.classList.add('motion-ready');
   const io=new IntersectionObserver(entries=>entries.forEach(entry=>{
     if(entry.isIntersecting)entry.target.classList.add('is-visible');
-    if(entry.isIntersecting)io.unobserve(entry.target);
+    else entry.target.classList.remove('is-visible');
   }),{threshold:0,rootMargin:'-3% 0px -3% 0px'});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
   reduce.addEventListener('change',()=>{if(reduce.matches)document.body.classList.remove('motion-ready')});
@@ -158,21 +158,24 @@ cvTabs.forEach(tab=>{
   tab.addEventListener('click',()=>selectCV(tab.dataset.cvTab));
   tab.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();selectCV(e.key==='Home'?'zh':e.key==='End'?'en':tab.dataset.cvTab==='zh'?'en':'zh',true)}});
 });
-if(cvTabs.length)selectCV(language());
+if(cvTabs.length){
+  selectCV(language());
+  document.addEventListener('languagechange',()=>selectCV(language()));
+}
 
 let gallery;
 document.querySelectorAll('[data-gallery-image]').forEach(link=>link.addEventListener('click',async e=>{
   e.preventDefault();
   try{
-    gallery??=import('./gallery.js?v=1226');
+    gallery??=import('./gallery.js?v=1226b');
     const {openGallery}=await gallery; await openGallery(link);
   }catch{window.open(link.href,'_blank','noopener')}
 }));
 document.querySelectorAll('[data-open-panorama]').forEach(button=>button.addEventListener('click',async()=>{
   overlayReturnFocus=button;
   const dialog=document.getElementById('panorama-dialog');dialog.showModal();document.body.classList.add('overlay-open');
-  try{const {openPanorama}=await import('./gallery.js?v=1226');await openPanorama()}
-  catch{const target=document.getElementById('panorama-viewer');target.textContent=say('全景加载失败，请使用下方原图链接。','Panorama failed to load. Use the original-file link below.')}
+  try{const {openPanorama}=await import('./gallery.js?v=1226b');await openPanorama()}
+  catch{const target=document.getElementById('panorama-viewer');target.textContent=say('全景暂时无法加载，请关闭后重试。','Close the panorama and try again.')}
 }));
 function whenNear(element,callback){
   if(!('IntersectionObserver' in window)){callback();return}

@@ -29,14 +29,18 @@ export async function openGallery(clicked){
     closeTitle:zh?'关闭':'Close',zoomTitle:zh?'缩放':'Zoom',arrowPrevTitle:zh?'上一张':'Previous',arrowNextTitle:zh?'下一张':'Next',errorMsg:zh?'图片暂时无法加载。':'Image unavailable.',
     initialZoomLevel:'fit',secondaryZoomLevel:2,maxZoomLevel:4,
   });
-  let caption;
+  let original,caption;
   function refresh(){
     const current=dataSource[pswp.currIndex];
     if(!current)return;
-
+    if(original){
+      original.hidden=!current.item;
+      if(current.item){original.href='mailto:kyc13997320897@gmail.com?subject='+encodeURIComponent('Original / '+current.item.id);original.textContent=zh?'申请原图 ↗':'Request original ↗'}
+    }
     if(caption)caption.textContent=current.item?current.item.title[lang()]+(zh?' · 拍摄：孔一宸':' · Photography: Yichen Kong'):current.alt;
   }
   pswp.on('uiRegister',()=>{
+    pswp.ui.registerElement({name:'original',order:8,isButton:false,tagName:'a',className:'pswp-original-link',appendTo:'bar',onInit:el=>{original=el;el.rel='noopener noreferrer';refresh()}});
     pswp.ui.registerElement({name:'caption',order:9,isButton:false,appendTo:'root',onInit:el=>{caption=el;el.className='pswp-caption';refresh()}});
   });
   pswp.on('change',refresh);
