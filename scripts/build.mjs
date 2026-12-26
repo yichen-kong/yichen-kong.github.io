@@ -7,7 +7,7 @@ const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8').replace(/^\uF
 const media=read('content/gallery.json');
 const out=path.join(root,'public');
 fs.mkdirSync(out,{recursive:true});
-const VERSION='20261226-1';
+const VERSION='20261226-dark2';
 const escape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const l=(zh,en)=>({zh,en});
 const t=(zh,en)=>{const v=typeof zh==='object'?zh:l(zh,en);return `<span class="lang-zh">${escape(v.zh)}</span><span class="lang-en" lang="en">${escape(v.en)}</span>`};
@@ -39,7 +39,7 @@ function navigation() {
 <header class="site-header" id="site-header"><div class="nav-shell">
  <a class="site-mark" href="index.html" ${attr('aria-label','孔一宸 · 首页','Yichen Kong · Home')}>${img('assets/logo/LapLab_Golden_color.svg',l('个人标志','Personal logo'),'width="1024" height="1024" fetchpriority="high"')}</a>
  <nav id="site-menu" class="site-menu" ${attr('aria-label','主导航','Main navigation')}>
-  <a class="nav-link" href="index.html#about">${t('个人简介','About')}</a><a class="nav-link" href="index.html#publications">${t("研究资料","Research")}</a>
+  <a class="nav-link" href="index.html#about">${t('个人简介','About')}</a>
   <div class="nav-group" data-nav-group><button class="nav-disclosure" aria-expanded="false" aria-controls="project-menu">${t('项目','Projects')}<i class="chevron" aria-hidden="true"></i></button>
     <div class="sub-menu" id="project-menu">${projects.map(p=>`<a href="${p.href}">${t(p.title)}</a>`).join('')}</div>
   </div>
@@ -81,23 +81,23 @@ function page(file,title,body,{home=false,desc,extraHead=''}={}) {
  const analyticsEndpoint=(process.env.ANALYTICS_ENDPOINT||'').trim().replace(/\/$/,'');
  const analyticsTag=analyticsEndpoint?`\n <meta name="analytics-endpoint" content="${escape(analyticsEndpoint)}">`:'';
  const html=`<!doctype html>
-<html lang="zh-CN" data-lang="zh" data-theme="light"${home?' class="home-page"':''}>
+<html lang="zh-CN" data-lang="zh" data-theme="dark"${home?' class="home-page"':''}>
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <title>${escape(zhTitle)}</title>
  <meta name="description" content="${escape(desc?.zh||title.zh)}">
- <meta name="theme-color" content="#fafafa"><meta name="color-scheme" content="light"><meta name="referrer" content="same-origin">
+ <meta name="theme-color" content="#030507"><meta name="color-scheme" content="dark"><meta name="referrer" content="same-origin">
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="baiduspider" content="noindex, nofollow, noarchive">
 
  <link rel="icon" href="assets/logo/LapLab_Golden_color.svg" type="image/svg+xml">
- <link rel="stylesheet" href="css/site.css?v=${VERSION}"><link rel="stylesheet" href="css/reading.css?v=${VERSION}">${extraHead}${umamiTag}${analyticsTag}
+ <link rel="stylesheet" href="css/site.css?v=${VERSION}">${extraHead}${umamiTag}${analyticsTag}
  <script>try{if(performance.getEntriesByType('navigation')[0]?.type!=='reload' && document.referrer && new URL(document.referrer).origin===location.origin && sessionStorage.getItem('yk-lang'))document.documentElement.dataset.lang=sessionStorage.getItem('yk-lang');else document.documentElement.classList.add('choose')}catch{document.documentElement.classList.add('choose')}</script>
 </head>
 <body data-page="${file}" data-title-zh="${escape(zhTitle)}" data-title-en="${escape(enTitle)}">
-<dialog id="language" aria-label="选择语言 / Choose language"><div>孔一宸　Yichen Kong</div><button data-choice="zh">简体中文 <span>→</span></button><button data-choice="en" lang="en">English <span>→</span></button></dialog>
+<dialog id="language" aria-label="选择语言 / Choose language"><button data-choice="zh">简体中文 <span>→</span></button><button data-choice="en" lang="en">English <span>→</span></button></dialog>
 ${navigation()}<main id="main">${body}</main>${footer()}${dialogs()}
 <script type="module" src="js/site.js?v=${VERSION}"></script>
 </body></html>\n`;
@@ -110,30 +110,18 @@ const downloadRows=docs=>`<div class="document-list">${docs.map(d=>`<article>${h
 const simpleImage=(src,title,width,height)=>`<a class="zoom-image" href="${src}" data-gallery-image data-width="${width}" data-height="${height}" ${attr('aria-label','放大查看：'+title.zh,'Enlarge: '+title.en)}>${img(src,title,`width="${width}" height="${height}" loading="lazy"`)}<span>${t('放大查看','Enlarge')} ↗</span></a>`;
 const albumCover=group=>{const item=itemsById[group.itemIds[0]];return `<a class="album-card" href="album-${group.id}.html">${img(item.thumbnail,item.title,`width="${item.previews[0].width}" height="${item.previews[0].height}" loading="lazy"`)}<div><h3>${t(group.title)}</h3><p>${t(group.region||l('拍摄记录','Field photographs'))} <span>· ${group.itemIds.length} ${t('张','images')}</span></p></div><span class="album-arrow" aria-hidden="true">↗</span></a>`;};
 
-let home=`<div id="profile" class="folio"><section id="about" class="bio"><div>
-<h1>${t(site.name)}</h1><p class="alias">${t('Yichen Kong','孔一宸')}　/　${t('青海西宁','Xining, China')}</p>
-<p>${t('我在西宁做高空气象探测研究。探空气球升空后，怎样让仪器自己飞回来？从 2024 年起，我一直在设计一架能随气球升空、分离后滑翔返航的飞行器。','I work on upper-air observations in Xining, China. How can we bring the instruments back after a balloon flight? Since 2024, I’ve been designing a glider that ascends with a weather balloon and flies home after separation.')}</p>
-<p>${t('我也在青藏高原做飞行试验，记录沿途的地貌和天气。','I also conduct flight tests on the Tibetan Plateau and photograph the landscape and weather along the way.')}</p>
-${actions(button(l('简历','CV'),'resume.html')+button(l('联系我','Contact'),'#contact')+button(l('关于 LapLab','About LapLab'),'identity.html'))}</div>
-<img src="assets/covers/portrait-640.webp" alt="孔一宸" width="640" height="480" fetchpriority="high"></section>
-<section id="publications">${heading(l('研究与项目','Research & projects'))}
-${projects.map((p,i)=>`<article id="${p.id}" class="entry"><a href="${p.href}"><img src="assets/covers/${i?'calculator-900':'aircraft-airframe'}.webp" alt="" width="400" height="240"></a><div><h3><a href="${p.href}">${t(p.title)} ↗</a></h3>${para(p.summary)}
-${actions(i?external(l('打开计算器','Launch calculator'),p.external):button(l('试飞记录','Field tests'),p.href+'#testing')+button(l('研究报告','Reports'),'documents.html'))}</div></article>`).join('')}</section>
-<section id="recognition">${heading(l('成果与荣誉','Recognition'))}<p>${t('第 40 届全国青少年科技创新大赛 · 中国科协主席奖及七项专项奖','40th China Adolescents Science & Technology Innovation Contest · CAST President’s Award and seven special awards')}</p>${button(l('竞赛与专利','Awards and patents'),'awards.html')}</section>
-<section id="qinghai">${heading(l('青海野外记录','Field notes from Qinghai'))}<a href="tuotuohe.html">${photo(itemsById['tuotuohe-01'],'field-strip')}</a>${actions(button(l('沱沱河','Tuotuohe'),'tuotuohe.html')+button(l('地球与地形','Globe & terrain'),'qinghai.html#earth')+button(l('摄影','Photography'),'qinghai.html#albums'))}</section>
-<section id="discussion">${button(l('留言与讨论','Discussion'),'discussion.html')}</section></div>`;
-
-
-
-
-
-
-
-
-
-
-
-
+const logoLockup=`<div class="identity-lockup reveal">
+ ${img('assets/logo/LapLab_Golden_color.svg',l('LapLab 标志','LapLab logo'),'class="cover-logo" width="1024" height="1024" fetchpriority="high"')}
+ <div class="identity-text"><h1>孔一宸</h1><p class="latin-name">YICHEN KONG</p>${para(site.location,'location')}${actions(button(l('了解我的 LOGO 与名称','About the logo & name'),'identity.html'))}</div></div>`;
+let home=`<section class="scene identity-scene" id="profile"><span id="publications" aria-hidden="true"></span>${cover('earth-sunset','center 63%',true)}<div class="scene-shade"></div><div class="scene-inner">${logoLockup}</div><a class="scroll-next" href="#about" ${attr('aria-label','下一页：个人简介','Next: about me')}><span></span></a></section>`;
+home+=`<section class="scene about-scene" id="about">${cover('earth-blue','center 70%')}<div class="scene-shade"></div><div class="scene-inner about-layout"><div class="portrait-wrap reveal">${img('assets/covers/portrait-1280.webp',l('孔一宸','Yichen Kong'),'width="1706" height="1279" class="portrait" loading="lazy" srcset="assets/covers/portrait-640.webp 640w, assets/covers/portrait-1280.webp 1280w" sizes="(max-width:760px) 82vw, 38vw"')}</div><div class="about-copy reveal">${para(l('个人简介','About'),'eyebrow')}${heading(site.name,'h2')}${actions(button(l('申请简历','Request CV'),'resume.html')+button(l('查看项目','View projects'),'#recoverable')+button(l('联系方式','Contact'),'#contact'))}</div></div></section>`;
+home+=scene('recoverable',projects[0].title,para(projects[0].eyebrow,'eyebrow')+heading(projects[0].title)+para(projects[0].summary,'lead')+actions(button(l('项目详情','Explore project'),projects[0].href)+button(l('试验记录','Field tests'),projects[0].href+'#testing')),
+ `<div class="aircraft-stage">${img('assets/covers/aircraft-airframe.webp',l('自主控制可回收探空飞行器 CAD 图','CAD drawing of the recoverable sounding aircraft'),'width="827" height="566" loading="lazy"')}</div>`,'aircraft-scene');
+home+=scene('calculator',projects[1].title,para(projects[1].eyebrow,'eyebrow')+heading(projects[1].title)+para(projects[1].summary,'lead')+actions(button(l('项目详情','Explore project'),projects[1].href)+external(l('打开计算工具','Open calculator'),projects[1].external)),
+ `<div class="calculator-stage">${img('assets/covers/calculator-1600.webp',l('计算工具界面','Calculator interface'),'width="1255" height="1366" loading="lazy"')}</div>`,'calculator-scene');
+home+=scene('recognition',l('成果与荣誉','Recognition'),para(l('成果与荣誉 · 2025','Recognition · 2025'),'eyebrow')+heading(l('成果与荣誉','Achievements & honors'))+para(l('第40届全国青少年科技创新大赛中国科协主席奖及七项专项奖。其他竞赛、专利申请和检测记录在详情页列出。','CAST President’s Award and seven special awards at the 40th national youth innovation competition. Further competitions, patent application and testing records are listed inside.'),'lead')+actions(button(l('查看成果','View recognition'),'awards.html')),cover('honors','center 42%'),'recognition-scene');
+home+=scene('qinghai',l('青海','Qinghai'),para(l('中国 · 青海省','Qinghai · China'),'eyebrow')+heading(l('青海','Qinghai'))+para(l('我生活的地方。这里收录青海的地理介绍、沱沱河试验地点和我拍摄的照片。','Where I live. A geographic introduction, the Tuotuohe test site and photographs I took.'),'lead')+actions(button(l('了解青海','Explore Qinghai'),'qinghai.html')+button(l('沱沱河','Tuotuohe'),'tuotuohe.html')),scenePhoto(itemsById['kunlun-hoh-xil']),'qinghai-scene');
+home+=scene('discussion',l('留言与讨论','Discussion'),para(l('公开讨论','Public discussion'),'eyebrow')+heading(l('留言与讨论','Discussion'))+para(l('问题、建议，或关于项目的讨论。','Questions, suggestions, or a conversation about the projects.'),'lead')+actions(button(l('查看留言','Read discussion'),'discussion.html')+external(l('发表留言','Post a comment'),site.discussion))+note(l('由 GitHub Discussions 提供。阅读无需登录，发帖需 GitHub 账号。','Powered by GitHub Discussions. Read without signing in; a GitHub account is required to post.')),'','discussion-scene');
 const contactItems=[
  [l('邮箱','Email'),'13997320897@163.com','mailto:13997320897@163.com'],
  [l('Gmail','Gmail'),'kyc13997320897@gmail.com','mailto:kyc13997320897@gmail.com'],
@@ -143,13 +131,13 @@ const contactItems=[
  [l('哔哩哔哩','Bilibili'),'研驰宸迹','https://space.bilibili.com/604998653'],
  [l('业余无线电呼号','Amateur-radio callsign'),site.callsign,'#radio-dialog']
 ];
-home+=`<section class="scene contact-scene" id="contact"><div class="scene-inner"><div class="reveal">${heading(l('联系','Contact'))}</div><div class="contact-grid reveal">${contactItems.map(([label,value,url])=>`${url.startsWith('#')?`<button type="button" data-open-dialog="${url.slice(1)}"`:`<a href="${url}" ${url.startsWith('https')?'target="_blank" rel="noopener noreferrer"':''}`} class="contact-card"><span class="contact-label">${t(label)}</span><span class="contact-value">${escape(value)}</span><span class="contact-arrow" aria-hidden="true">↗</span>${url.startsWith('#')?'</button>':'</a>'}`).join('')}</div></div></section>`;
+home+=`<section class="scene contact-scene" id="contact"><div class="scene-inner"><div class="reveal">${para(l('联系方式','Contact'),'eyebrow')}${heading(l('联系','Get in touch'))}${para(l('点击对应项目可跳转；微信与呼号点击后查看详情。','Select a contact to open it. WeChat and the callsign open details.'),'lead')}</div><div class="contact-grid reveal">${contactItems.map(([label,value,url])=>`${url.startsWith('#')?`<button type="button" data-open-dialog="${url.slice(1)}"`:`<a href="${url}" ${url.startsWith('https')?'target="_blank" rel="noopener noreferrer"':''}`} class="contact-card"><span class="contact-label">${t(label)}</span><span class="contact-value">${escape(value)}</span><span class="contact-arrow" aria-hidden="true">↗</span>${url.startsWith('#')?'</button>':'</a>'}`).join('')}</div></div></section>`;
 page('index.html',l('孔一宸','Yichen Kong'),home,{home:true});
 
 // LOGO STORY — transcribed from the supplied Word document, not reinvented.
 let identity=`<section class="page-intro"><div class="container">${crumbs(l('个人简介','About'),'index.html#about',l('LOGO 与名称','Logo & name'))}${para(l('个人标志','Personal identity'),'eyebrow')}${heading(l('我的 LOGO 与名称','My logo & name'),'h1')}${para(l('研驰宸迹 · Chen LapLab','Chen LapLab · 研驰宸迹'),'lead')}</div></section>`;
 identity+=section('names',l('名称','Names'),`<div class="identity-grid"><div class="prose">${heading(l('研驰宸迹','研驰宸迹'),'h3')}${para(l('这是我在 B 站、知乎、嘉立创开源硬件平台等国内网站使用的昵称。“研”代表科研科创，“驰”代表我对汽车、赛车和骑行的热爱，“宸”取自我的名字。与“宸迹”组合，表达追寻理想、走出自己人生轨迹的愿望。','This is the name I use on Chinese platforms including Bilibili, Zhihu and the JLCPCB open-source hardware community. “研” refers to research, “驰” to my interest in cars, motorsport and cycling, and “宸” comes from my name. Together, the name expresses my wish to follow my interests and find my own path.'))}${heading(l('Chen LapLab','Chen LapLab'),'h3')}${para(l('在 YouTube、GitHub 等国际网站，我使用 Chen LapLab、Chen_LapLab 或 LapLab。“Chen”是“宸”的拼音；“Lap”是一圈，来自赛车运动；“Lab”是 Laboratory 的缩写。','On international platforms such as YouTube and GitHub, I use Chen LapLab, Chen_LapLab or LapLab. Chen is the pinyin of 宸, Lap is the unit of a racing circuit, and Lab is short for laboratory.'))}</div><figure class="brand-figure">${img('assets/logo/LapLab_Golden_color.svg',l('LapLab 标志','LapLab logo'),'width="1024" height="1024" loading="lazy"')}</figure></div>`);
-const logoVariants=`<div class="logo-variants"><figure class="logo-variant-card logo-mono-card">${img('assets/logo/LapLab_Golden_white.svg',l('LapLab 黑白标志','LapLab monochrome logo'),'class="theme-dark-only" width="1024" height="1024" loading="lazy"')}${img('assets/logo/LapLab_Golden_black.svg',l('LapLab 黑白标志','LapLab monochrome logo'),'class="theme-light-only" width="1024" height="1024" loading="lazy"')}</figure><figure class="logo-variant-card logo-drafting-card">${img('assets/logo/LapLab_Golden_Drafting_Black.svg',l('LapLab 制图草图标志','LapLab drafting logo'),'class="theme-dark-only" width="891" height="591" loading="lazy"')}${img('assets/logo/LapLab_Golden_Drafting_White.svg',l('LapLab 制图草图标志','LapLab drafting logo'),'class="theme-light-only" width="891" height="591" loading="lazy"')}</figure></div>`;
+const logoVariants=`<div class="logo-variants"><figure class="logo-variant-card logo-mono-card">${img('assets/logo/LapLab_Golden_white.svg',l('LapLab 黑白标志','LapLab monochrome logo'),'width="1024" height="1024" loading="lazy"')}</figure><figure class="logo-variant-card logo-drafting-card">${img('assets/logo/LapLab_Golden_Drafting_Black.svg',l('LapLab 制图草图标志','LapLab drafting logo'),'width="891" height="591" loading="lazy"')}</figure></div>`;
 identity+=section('symbol',l('标志','The mark'),`<div class="prose">${para(l('“Lap”与“Lab”的外形接近。左边的 L 借用了内燃机转速表的分段显示方式，颜色由低转速向高转速变化；右边分别是“ap”和“ab”。右下角为了视觉平衡，没有严格保持对称。','Lap and Lab have similar letterforms. The L on the left borrows the segmented display of an engine tachometer, with colors progressing from low to high revs. The right-hand forms are “ap” and “ab”; the lower-right corner departs from strict symmetry for visual balance.'))}${para(l('灵感来自数字分段式和液晶光条式仪表：从 Daytona、Corvette C4、Soarer、S2000，到 Reventón、RS6/7、720S、F80 和赛车方向盘。它们清晰、快速的转速显示，是我喜欢的设计。','The inspiration is segmented digital and LCD-bar instrumentation: Daytona, Corvette C4, Soarer and S2000, followed by Reventón, RS6/7, 720S, F80 and racing steering wheels. I like their quick, readable RPM displays. '))}</div>${logoVariants}<div class="collage-gallery">${media.branding.filter(i=>i.id.includes('collage')).map(i=>`<figure>${simpleImage(i.src,l('仪表设计参考拼图','Instrument design reference collage'),i.width,i.height)}<figcaption>${t('仪表设计参考图，非本人拍摄。','Instrument references. Photographs by others.')}</figcaption></figure>`).join('')}</div>${note(l('这些参考图片只用于说明标志的设计来源。','These reference images illustrate the origins of the mark.'))}`);
 page('identity.html',l('我的 LOGO 与名称','My logo & name'),identity);
 
