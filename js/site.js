@@ -1,6 +1,19 @@
 const root=document.documentElement;
 const language=()=>root.dataset.lang==='en'?'en':'zh';
-const theme=()=>root.dataset.theme==='light'?'light':'dark';
+const picker=document.querySelector('#language');
+document.querySelector('[data-year]').textContent=new Date().getFullYear();
+if(root.classList.contains('choose')){
+  picker.showModal();
+  picker.oncancel=e=>e.preventDefault();
+  picker.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    root.dataset.lang=b.dataset.choice;
+    try{sessionStorage.setItem('yk-lang',language())}catch{}
+    syncLanguage();
+    picker.close(); document.body.classList.remove('overlay-open');
+    root.classList.remove('choose');
+    if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
+  });
+}
 const say=(zh,en)=>language()==='zh'?zh:en;
 const header=document.querySelector('.site-header');
 const menu=document.querySelector('.site-menu');
@@ -10,28 +23,6 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)');
 const main=document.querySelector('main');
 const footer=document.querySelector('.site-footer');
 let overlayReturnFocus=null;
-function syncTheme(){
-  const th=theme();
-  root.dataset.theme=th;
-  const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.content=th==='light'?'#f6f8fa':'#030507';
-  const btn=document.querySelector('[data-theme-toggle]');
-  if(btn){
-    const zh=th==='light'?'切换为暗色主题':'切换为亮色主题';
-    const en=th==='light'?'Switch to dark theme':'Switch to light theme';
-    btn.setAttribute('data-zh-aria-label',zh);
-    btn.setAttribute('data-en-aria-label',en);
-    btn.setAttribute('aria-label',say(zh,en));
-  }
-}
-document.querySelector('[data-theme-toggle]')?.addEventListener('click',()=>{
-  root.dataset.theme=theme()==='dark'?'light':'dark';
-  try{localStorage.setItem('yk-theme',theme())}catch{}
-  const url=new URL(location.href);
-  if(url.searchParams.has('theme')){url.searchParams.set('theme',theme());history.replaceState(null,'',url)}
-  syncTheme();
-});
-syncTheme();
 function syncLanguage(){
   const lang=language();root.lang=lang==='en'?'en':'zh';
   document.title=document.body.dataset[lang==='en'?'titleEn':'titleZh'];
@@ -44,7 +35,7 @@ function syncLanguage(){
 }
 document.querySelector('[data-language-toggle]')?.addEventListener('click',()=>{
   root.dataset.lang=language()==='zh'?'en':'zh';
-  try{localStorage.setItem('yk-lang',language())}catch{}
+  try{sessionStorage.setItem('yk-lang',language())}catch{}
   const url=new URL(location.href);
   if(url.searchParams.has('lang')){url.searchParams.set('lang',language());history.replaceState(null,'',url)}
   syncLanguage();
@@ -118,7 +109,7 @@ if('IntersectionObserver' in window&&!reduce.matches){
   document.body.classList.add('motion-ready');
   const io=new IntersectionObserver(entries=>entries.forEach(entry=>{
     if(entry.isIntersecting)entry.target.classList.add('is-visible');
-    else entry.target.classList.remove('is-visible');
+    if(entry.isIntersecting)io.unobserve(entry.target);
   }),{threshold:0,rootMargin:'-3% 0px -3% 0px'});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
   reduce.addEventListener('change',()=>{if(reduce.matches)document.body.classList.remove('motion-ready')});
@@ -132,7 +123,7 @@ document.querySelectorAll('[data-open-dialog]').forEach(button=>button.addEventL
   dialog.showModal();
   document.body.classList.add('overlay-open');
 }));
-document.querySelectorAll('dialog').forEach(dialog=>{
+document.querySelectorAll('dialog:not(#language)').forEach(dialog=>{
   dialog.querySelectorAll('[data-close-dialog]').forEach(b=>b.addEventListener('click',()=>dialog.close()));
   dialog.addEventListener('click',e=>{
     if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}
@@ -173,14 +164,14 @@ let gallery;
 document.querySelectorAll('[data-gallery-image]').forEach(link=>link.addEventListener('click',async e=>{
   e.preventDefault();
   try{
-    gallery??=import('./gallery.js');
+    gallery??=import('./gallery.js?v=1226');
     const {openGallery}=await gallery; await openGallery(link);
   }catch{window.open(link.href,'_blank','noopener')}
 }));
 document.querySelectorAll('[data-open-panorama]').forEach(button=>button.addEventListener('click',async()=>{
   overlayReturnFocus=button;
   const dialog=document.getElementById('panorama-dialog');dialog.showModal();document.body.classList.add('overlay-open');
-  try{const {openPanorama}=await import('./gallery.js');await openPanorama()}
+  try{const {openPanorama}=await import('./gallery.js?v=1226');await openPanorama()}
   catch{const target=document.getElementById('panorama-viewer');target.textContent=say('全景加载失败，请使用下方原图链接。','Panorama failed to load. Use the original-file link below.')}
 }));
 function whenNear(element,callback){
@@ -192,7 +183,7 @@ function whenNear(element,callback){
 let earthModule;
 document.querySelectorAll('[data-earth],[data-terrain]').forEach(container=>whenNear(container,async()=>{
   try{
-    earthModule??=import('./earth.js');
+    earthModule??=import('./earth.js?v=1226');
     const module=await earthModule;
     container.replaceChildren();
     container.hasAttribute('data-earth')?module.initEarth(container):module.initTerrain(container);

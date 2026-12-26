@@ -26,21 +26,17 @@ export async function openGallery(clicked){
   const zh=lang()==='zh';
   const pswp=new PhotoSwipe({
     dataSource,index:links.indexOf(clicked),bgOpacity:.98,showHideAnimationType:'fade',
-    closeTitle:zh?'关闭':'Close',zoomTitle:zh?'缩放':'Zoom',arrowPrevTitle:zh?'上一张':'Previous',arrowNextTitle:zh?'下一张':'Next',errorMsg:zh?'图片加载失败，请尝试打开原图。':'Image failed to load. Please try the original file.',
+    closeTitle:zh?'关闭':'Close',zoomTitle:zh?'缩放':'Zoom',arrowPrevTitle:zh?'上一张':'Previous',arrowNextTitle:zh?'下一张':'Next',errorMsg:zh?'图片暂时无法加载。':'Image unavailable.',
     initialZoomLevel:'fit',secondaryZoomLevel:2,maxZoomLevel:4,
   });
-  let original,caption;
+  let caption;
   function refresh(){
     const current=dataSource[pswp.currIndex];
     if(!current)return;
-    if(original){
-      original.hidden=!current.item;
-      if(current.item){original.href=current.item.original.url;original.textContent=(zh?'查看原图':'View original')+' · '+(current.item.original.bytes/1048576).toFixed(1)+' MB ↗'}
-    }
+
     if(caption)caption.textContent=current.item?current.item.title[lang()]+(zh?' · 拍摄：孔一宸':' · Photography: Yichen Kong'):current.alt;
   }
   pswp.on('uiRegister',()=>{
-    pswp.ui.registerElement({name:'original',order:8,isButton:false,tagName:'a',className:'pswp-original-link',appendTo:'bar',onInit:el=>{original=el;el.target='_blank';el.rel='noopener noreferrer';refresh()}});
     pswp.ui.registerElement({name:'caption',order:9,isButton:false,appendTo:'root',onInit:el=>{caption=el;el.className='pswp-caption';refresh()}});
   });
   pswp.on('change',refresh);

@@ -12,18 +12,18 @@ export const projects = [
     href: 'project-recoverable-sounding.html',
     title: {zh:'自主控制可回收探空系统',en:'Autonomous recoverable sounding system'},
     eyebrow: {zh:'项目 01 · 飞行器与探空',en:'Project 01 · Aircraft & sounding'},
-    summary: {zh:'气球升空、飞行器分离、无动力滑翔回收。飞行器、飞控、无线通信与地面站由我独立设计。',
+    summary: {zh:'我独立设计了飞行器、飞控、无线电链路和地面站。按设计，飞行器在约 30 公里高空与气球分离，随后无动力滑翔返航。',
       en:'Balloon ascent, vehicle separation and unpowered glide recovery. I designed the aircraft, flight control, radio link and ground station.'},
     date: {zh:'2024 年 10 月至今',en:'October 2024–present'},
   },
   {
     id: 'calculator',
     href: 'project-sounding-calculator.html',
-    title: {zh:'高空探空业务模拟计算网页',en:'High-altitude sounding calculator'},
+    title: {zh:'探空气球升空计算器',en:'High-altitude sounding calculator'},
     eyebrow: {zh:'项目 02 · 计算工具',en:'Project 02 · Computational tool'},
-    summary: {zh:'在浏览器中估算气球充气体积、净举力、升速和爆炸高度。支持实时参数调整与中英文界面。',
+    summary: {zh:'给定载荷和目标升速，估算需要充入多少气体，并查看气球在上升过程中如何膨胀。',
       en:'Estimate balloon fill volume, net lift, ascent rate and burst altitude in the browser, with live inputs and Chinese and English interfaces.'},
-    external:'https://chenlaplab.dpdns.org/'
+    external:'calculator/index.html'
   }
 ];
 export const engineering = [
@@ -46,7 +46,7 @@ export const awards = [
   {zh:'建大知行奖',en:'Jianda Knowledge and Practice Award'}
 ];
 export const otherResults = [
-  [{zh:'国家发明专利申请',en:'National invention patent application'},{zh:'唯一发明人。申请号 202610625965.2；根据本人提供的简历，已通过初步审查并进入实质审查阶段。',en:'Sole inventor. Application 202610625965.2; the supplied CV records completion of preliminary examination and entry into substantive examination.'}],
+  [{zh:'国家发明专利申请',en:'National invention patent application'},{zh:'唯一发明人。申请号 202610625965.2；已通过初步审查并进入实质审查阶段。',en:'Sole inventor. Application 202610625965.2; under substantive examination.'}],
   [{zh:'全国与省级竞赛',en:'National & provincial competitions'},{zh:'连续两年入围全国青少年科技创新大赛，连续两年获青海省青少年科技创新大赛一等奖。',en:'A national finalist and Qinghai first-prize recipient in the youth science and technology innovation competition for two consecutive years.'}],
   [{zh:'无线电设备检测',en:'Radio equipment testing'},{zh:'自主设计的无线电收发设备通过青海省无线电检测站 CMA 检测。',en:'The self-designed radio transceivers passed CMA testing by the Qinghai Radio Testing Station.'}],
   [{zh:'计算终端验证',en:'Calculator validation'},{zh:'自主设计的探空业务计算终端通过实际验证测试。',en:'The self-designed sounding calculator underwent operational validation tests.'}]

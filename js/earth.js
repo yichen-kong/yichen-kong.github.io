@@ -167,7 +167,7 @@ const words = {
     terrainFallback: 'Qinghai bounding region: 89.3–103.1°E, 31.5–39.3°N, including adjacent regions. The downloadable SRTM grid contains measured elevations, not a synthetic landscape.',
     controls: 'View controls', home: 'Return to Qinghai', reset: 'Reset terrain view',
     pause: 'Pause rotation', play: 'Resume rotation', reduced: 'Rotation paused: reduced motion',
-    left: 'Rotate left', right: 'Rotate right', up: 'Rotate up', down: 'Rotate down',
+    closer:'Zoom in', farther:'Zoom out', left: 'Rotate left', right: 'Rotate right', up: 'Rotate up', down: 'Rotate down',
     earthCaption: 'NASA Blue Marble / NASA GSFC (2004 release; historical composite, not live imagery). Marker: Qinghai interior, 35.5°N 96°E, not a provincial boundary. Gold line: geometric terminator, NOAA/Meeus UTC calculation, refreshed every 10 s. Auto-rotation changes only the view, not the time.',
     terrainCaption: 'NASA/USGS SRTM v3 via Open Topo Data; February 2000 elevations. Qinghai bounding rectangle: 89.3–103.1°E, 31.5–39.3°N, including neighboring regions, not a provincial boundary. 97 × 65 samples, about 13.1 × 13.6 km apart near 35.4°N; WGS84 / EGM96 metres. Vertical exaggeration 12×; elevation colours, not satellite imagery. Not survey-grade.',
     legend: 'Elevation colours: green 2,500 m · ochre 4,000 m · white 6,000 m. Initial view faces north.',
@@ -187,7 +187,7 @@ const words = {
     terrainFallback: '青海覆盖矩形：东经 89.3–103.1°、北纬 31.5–39.3°，包含相邻地区。可下载的 SRTM 网格包含真实高程，并非生成的山地。',
     controls: '视图控制', home: '返回青海', reset: '重置地形视角',
     pause: '暂停旋转', play: '继续旋转', reduced: '已暂停旋转：减少动态效果',
-    left: '向左旋转', right: '向右旋转', up: '向上旋转', down: '向下旋转',
+    closer:'放大', farther:'缩小', left: '向左旋转', right: '向右旋转', up: '向上旋转', down: '向下旋转',
     earthCaption: 'NASA Blue Marble / NASA GSFC（2004 年发布，历史合成影像，非实时卫星图）。标记：青海省内北纬 35.5°、东经 96°，并非省界。金线：几何晨昏线，基于 NOAA/Meeus 算法按 UTC 每 10 秒更新。自动旋转只改变视角，不加速时间。',
     terrainCaption: 'NASA/USGS SRTM v3 高程，经 Open Topo Data 获取，采集于 2000 年 2 月。覆盖青海及邻近地区的矩形：东经 89.3–103.1°、北纬 31.5–39.3°，不是行政边界图。97 × 65 个采样点，在北纬 35.4° 附近间距约 13.1 × 13.6 千米，WGS84 / EGM96，单位米。垂直夸张 12 倍；按高程着色，并非卫星影像。不可用于测绘。',
     legend: '高程色标：绿色 2500 米 · 黄褐色 4000 米 · 白色 6000 米。初始视角面向北方。',
@@ -281,6 +281,7 @@ function mount(container, kind) {
   button(kind === 'earth' ? 'home' : 'reset', () => {
     if (!ready || failed) return;
     automatic = false; // Returning home stays there until the user resumes.
+    camera.zoom=1; camera.updateProjectionMatrix();
     model.home();
     translate();
     requestDraw();
@@ -295,6 +296,14 @@ function mount(container, kind) {
   button('right', () => manual(0.15, 0));
   button('up', () => manual(0, 0.12));
   button('down', () => manual(0, -0.12));
+  function zoom(factor){
+    if(!ready || failed)return;
+    camera.zoom=Math.max(0.7,Math.min(3,camera.zoom*factor));
+    camera.updateProjectionMatrix();
+    requestDraw();
+  }
+  button('closer',()=>zoom(1.2));
+  button('farther',()=>zoom(1/1.2));
   viewport.append(canvas);
   root.append(status, viewport, controls, extra, caption);
   container.append(root);
@@ -688,7 +697,7 @@ function makeTerrain(T, scene, camera, grid, keep) {
   scene.add(light); // Cartographic hillshade, deliberately NOT live solar illumination.
   let azimuth = 0, elevation = 0.85;
   function updateCamera() {
-    const distance = 5.4;
+    const distance = 4.15;
     camera.position.set(distance * Math.cos(elevation) * Math.sin(azimuth),
       distance * Math.sin(elevation), distance * Math.cos(elevation) * Math.cos(azimuth));
     camera.lookAt(0, 0.08, 0);
