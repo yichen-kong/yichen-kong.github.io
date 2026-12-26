@@ -7,7 +7,7 @@ const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8').replace(/^\uF
 const media=read('content/gallery.json');
 const out=path.join(root,'public');
 fs.mkdirSync(out,{recursive:true});
-const VERSION='20261226-dark3';
+const VERSION='20261226-dark4';
 const escape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const l=(zh,en)=>({zh,en});
 const t=(zh,en)=>{const v=typeof zh==='object'?zh:l(zh,en);return `<span class="lang-zh">${escape(v.zh)}</span><span class="lang-en" lang="en">${escape(v.en)}</span>`};
@@ -27,7 +27,12 @@ let svgIndex=0;
 const img=(src,alt,extra='')=>{
  if(!src.startsWith('assets/logo/'))return `<img src="${src}" ${attr('alt',alt.zh,alt.en)} decoding="async" ${extra}>`;
  const prefix='mark'+(++svgIndex)+'-';
- return fs.readFileSync(path.join(root,src),'utf8').replace(/<svg /,`<svg role="img" ${attr('aria-label',alt.zh,alt.en)} ${extra.match(/class="[^"]+"/)?.[0]||''} `).replaceAll('id="','id="'+prefix).replaceAll('url(#','url(#'+prefix);
+ let svg=fs.readFileSync(path.join(root,src),'utf8');
+ // Both marks use the same master coordinates. Keep the construction lines and drop the paper.
+ if(src.endsWith('_white.svg'))svg=svg.replace('0 0 1024 1024','66.48 216.50 891.04 591.00');
+ if(src.endsWith('Drafting_Black.svg'))svg=svg.replace(/<rect [^>]*\/>/,'');
+ if(src.endsWith('_color.svg')&&!extra.includes('cover-logo'))svg=svg.replace('0 0 1024 1024','112 255 800 514');
+ return svg.replace(/<svg /,`<svg role="img" ${attr('aria-label',alt.zh,alt.en)} ${extra.match(/class="[^"]+"/)?.[0]||''} `).replaceAll('id="','id="'+prefix).replaceAll('url(#','url(#'+prefix);
 };
 const photo=(item,cls='',eager=false)=>img(item.src,item.title,`class="${cls}" width="${item.width}" height="${item.height}" srcset="${item.srcset}" sizes="(max-width: 760px) 94vw, 55vw" loading="${eager?'eager':'lazy'}"`);
 const cover=(name,position='center',eager=false)=>`<picture class="scene-background" style="--image-position:${position}"><img src="assets/covers/${name}-1600.webp" srcset="assets/covers/${name}-900.webp 900w, assets/covers/${name}-1600.webp 1600w${name==='calculator'?'':`, assets/covers/${name}-2400.webp 2400w`}" sizes="100vw" alt="" width="1920" height="1280" loading="${eager?'eager':'lazy'}" ${eager?'fetchpriority="high"':''}></picture>`;
@@ -92,7 +97,7 @@ function page(file,title,body,{home=false,desc,extraHead=''}={}) {
  <meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="baiduspider" content="noindex, nofollow, noarchive">
 
- <link rel="icon" href="assets/logo/LapLab_Golden_color.svg" type="image/svg+xml">
+ <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml" sizes="any">
  <link rel="stylesheet" href="css/site.css?v=${VERSION}">${extraHead}${umamiTag}${analyticsTag}
  <script>try{if(performance.getEntriesByType('navigation')[0]?.type!=='reload' && document.referrer && new URL(document.referrer).origin===location.origin && sessionStorage.getItem('yk-lang'))document.documentElement.dataset.lang=sessionStorage.getItem('yk-lang');else document.documentElement.classList.add('choose')}catch{document.documentElement.classList.add('choose')}</script>
 </head>
@@ -115,13 +120,13 @@ const logoLockup=`<div class="identity-lockup reveal">
  ${img('assets/logo/LapLab_Golden_color.svg',l('LapLab 标志','LapLab logo'),'class="cover-logo" width="1024" height="1024" fetchpriority="high"')}
  <div class="identity-text"><h1>孔一宸</h1><p class="latin-name">YICHEN KONG</p>${para(site.location,'location')}${actions(button(l('了解我的 LOGO 与名称','About the logo & name'),'identity.html'))}</div></div>`;
 let home=`<section class="scene identity-scene" id="profile"><span id="publications" aria-hidden="true"></span>${cover('earth-sunset','center 63%',true)}<div class="scene-shade"></div><div class="scene-inner">${logoLockup}</div><a class="scroll-next" href="#about" ${attr('aria-label','下一页：个人简介','Next: about me')}><span></span></a></section>`;
-home+=`<section class="scene about-scene" id="about">${cover('earth-blue','center 70%')}<div class="scene-shade"></div><div class="scene-inner about-layout"><div class="portrait-wrap reveal">${img('assets/covers/portrait-1280.webp',l('孔一宸','Yichen Kong'),'width="1706" height="1279" class="portrait" loading="lazy" srcset="assets/covers/portrait-640.webp 640w, assets/covers/portrait-1280.webp 1280w" sizes="(max-width:760px) 82vw, 38vw"')}</div><div class="about-copy reveal">${para(l('个人简介','About'),'eyebrow')}${heading(site.name,'h2')}${actions(button(l('申请简历','Request CV'),'resume.html')+button(l('查看项目','View projects'),'#recoverable')+button(l('联系方式','Contact'),'#contact'))}</div></div></section>`;
+home+=`<section class="scene about-scene" id="about">${cover('earth-blue','center 70%')}<div class="scene-shade"></div><div class="scene-inner about-layout"><div class="portrait-wrap reveal">${img('assets/covers/portrait-1280.webp',l('孔一宸','Yichen Kong'),'width="1706" height="1279" class="portrait" loading="lazy" srcset="assets/covers/portrait-640.webp 640w, assets/covers/portrait-1280.webp 1280w" sizes="(max-width:760px) 82vw, 38vw"')}</div><div class="about-copy reveal">${heading(l('很高兴认识你','Nice to meet you'),'h2')}${actions(button(l('查看简历','View CV'),'resume.html')+button(l('查看项目','View projects'),'#recoverable')+button(l('联系方式','Contact'),'#contact'))}</div></div></section>`;
 home+=scene('recoverable',projects[0].title,para(projects[0].eyebrow,'eyebrow')+heading(projects[0].title)+para(projects[0].summary,'lead')+actions(button(l('项目详情','Explore project'),projects[0].href)+button(l('试验记录','Field tests'),projects[0].href+'#testing')),
  `<div class="aircraft-stage">${img('assets/covers/aircraft-airframe.webp',l('自主控制可回收探空飞行器 CAD 图','CAD drawing of the recoverable sounding aircraft'),'width="827" height="566" loading="lazy"')}</div>`,'aircraft-scene');
 home+=scene('calculator',projects[1].title,para(projects[1].eyebrow,'eyebrow')+heading(projects[1].title)+para(projects[1].summary,'lead')+actions(button(l('项目详情','Explore project'),projects[1].href)+external(l('打开计算工具','Open calculator'),projects[1].external)),
  `<div class="calculator-stage">${img('assets/covers/calculator-1600.webp',l('计算工具界面','Calculator interface'),'width="1255" height="1366" loading="lazy"')}</div>`,'calculator-scene');
-home+=scene('recognition',l('成果与荣誉','Recognition'),para(l('成果与荣誉 · 2025','Recognition · 2025'),'eyebrow')+heading(l('成果与荣誉','Achievements & honors'))+para(l('第 40 届全国青少年科技创新大赛中国科协主席奖及七项专项奖。','CAST President’s Award and seven special awards at the 40th national youth innovation competition.'),'lead')+actions(button(l('查看成果','View recognition'),'awards.html')),cover('honors','center 42%'),'recognition-scene');
-home+=scene('qinghai',l('青海','Qinghai'),para(l('中国 · 青海省','Qinghai · China'),'eyebrow')+heading(l('青海','Qinghai'))+para(l('我住在西宁。这里有我在青海拍的照片，也有沱沱河试飞的记录。','I live in Xining. These are my photographs from Qinghai and field notes from the flight tests in Tuotuohe.'),'lead')+actions(button(l('了解青海','Explore Qinghai'),'qinghai.html')+button(l('沱沱河','Tuotuohe'),'tuotuohe.html')),scenePhoto(itemsById['kunlun-hoh-xil']),'qinghai-scene');
+home+=scene('recognition',l('成果与荣誉','Recognition'),heading(l('成果与荣誉','Achievements & honors'))+actions(button(l('查看成果','View recognition'),'awards.html')),cover('honors','center 42%'),'recognition-scene');
+home+=scene('qinghai',l('青海','Qinghai'),heading(l('青海','Qinghai'))+actions(button(l('了解青海','Explore Qinghai'),'qinghai.html')+button(l('沱沱河','Tuotuohe'),'tuotuohe.html')),scenePhoto(itemsById['kunlun-hoh-xil']),'qinghai-scene');
 home+=scene('discussion',l('留言与讨论','Discussion'),para(l('公开讨论','Public discussion'),'eyebrow')+heading(l('留言与讨论','Discussion'))+para(l('问题、建议，或关于项目的讨论。','Questions, suggestions, or a conversation about the projects.'),'lead')+actions(button(l('查看留言','Read discussion'),'discussion.html')+external(l('发表留言','Post a comment'),site.discussion))+note(l('由 GitHub Discussions 提供。阅读无需登录，发帖需 GitHub 账号。','Powered by GitHub Discussions. Read without signing in; a GitHub account is required to post.')),'','discussion-scene');
 const contactItems=[
  [l('邮箱','Email'),'13997320897@163.com','mailto:13997320897@163.com'],
@@ -143,17 +148,24 @@ identity+=section('symbol',l('标志','The mark'),`<div class="prose">${para(l('
 page('identity.html',l('我的 LOGO 与名称','My logo & name'),identity);
 
 const resumeTabs=`<div class="cv-tabs" role="tablist" ${attr('aria-label','选择简历语言','CV language')}><button role="tab" id="cv-tab-zh" aria-controls="cv-panel-zh" aria-selected="true" data-cv-tab="zh">中文 PDF</button><button role="tab" id="cv-tab-en" aria-controls="cv-panel-en" aria-selected="false" tabindex="-1" data-cv-tab="en">English PDF</button></div>`;
-const requestNote=para(l('如需 PDF，请在邮件中简要说明用途。','To request a PDF, please include a brief note about your intended use.'),'lead');
-const cvDocs=documents.filter(d=>d.type==='cv');
-const reports=documents.filter(d=>d.type==='report');
-const cvPanels=cvDocs.map(d=>{
- const lang=d.id.slice(-2);
- return `<section class="cv-panel" role="tabpanel" id="cv-panel-${lang}" aria-labelledby="cv-tab-${lang}" ${lang==='en'?'hidden':''}>${downloadRows([d])}</section>`;
+// Embed the CV in the noindex page. Old standalone PDF URLs stay retired.
+const cvData=read('content/cv-data.json');
+const inlineFile=file=>cvData[file];
+const cvPanels=['zh','en'].map(lang=>{
+ const pdf=inlineFile('cv-'+lang+'.pdf');
+ const preview=inlineFile('cv-'+lang+'.webp');
+ const links=button(l('打开 PDF','Open PDF'),'#cv-panel-'+lang,'data-open-cv target="_blank" rel="noopener"')+
+   button(l('下载原始 PDF','Download original PDF'),'data:application/pdf;base64,'+pdf,'download="Yichen-Kong-'+lang+'.pdf"');
+ return `<section class="cv-panel" role="tabpanel" id="cv-panel-${lang}" aria-labelledby="cv-tab-${lang}" ${lang==='en'?'hidden':''}>
+   <figure class="cv-page">${img('data:image/webp;base64,'+preview,lang==='zh'?l('中文简历','Chinese CV'):l('英文简历','English CV'),'width="1600" height="2263"')}</figure>
+   ${actions(links)}</section>`;
 }).join('');
 const cvTitle=l('个人简历','Curriculum vitae');
-page('resume.html',cvTitle,`<section class="page-intro"><div class="container">${heading(cvTitle,'h1')}${requestNote}${resumeTabs}${cvPanels}</div></section>`);
+page('resume.html',cvTitle,`<section class="page-intro"><div class="container">${heading(cvTitle,'h1')}${resumeTabs}</div></section><div class="container cv-container">${cvPanels}</div>`);
 const docsTitle=l('研究资料与简历','Documents & CV');
-page('documents.html',docsTitle,`<section class="page-intro"><div class="container">${heading(docsTitle,'h1')}${requestNote}</div></section>`+section('reports',l('研究报告','Research documents'),downloadRows(reports))+section('cv',cvTitle,downloadRows(cvDocs)));
+page('documents.html',docsTitle,`<section class="page-intro"><div class="container">${heading(docsTitle,'h1')}</div></section>`+
+ section('reports',l('研究报告','Research documents'),para(l('如需报告，请在邮件中简要说明用途。','Please include the intended use in your email.'))+downloadRows(documents.filter(d=>d.type==='report')))+
+ section('cv',cvTitle,actions(button(l('查看简历','View CV'),'resume.html'))));
 
 let recoverable=scene('overview',projects[0].title,crumbs(l('项目','Projects'),'index.html#recoverable',projects[0].title)+para(projects[0].date,'eyebrow')+heading(projects[0].title,'h1')+para(l('系统设计、制造与试验记录。','System design, manufacture and testing.'),'lead'),`<div class="aircraft-stage">${img('assets/covers/aircraft-airframe.webp',l('飞行器结构图','Aircraft structure'),'width="827" height="566"')}</div>`,'aircraft-scene detail-hero');
 recoverable+=section('system',l('系统概览','System overview'),`<div class="prose">${para(l('系统包括探空飞行器、通信链路、地面站和业务计算终端。由标准 750 g 高空气球搭载升空，设计为在约 30,000 m 高空分离，随后无动力滑翔返航。','The system consists of the sounding aircraft, radio link, ground station and operational calculator. A standard 750 g balloon provides ascent; the design separates at approximately 30,000 m and returns in an unpowered glide.'))}${para(l('研究、设计和制作由我独立完成。研究报告保留设计过程、仿真与试验资料。','I carried out the research, design and construction independently. The reports retain the design process, simulations and testing records.'))}</div><div class="technical-list">${engineering.map(([h,p],i)=>`<article><span class="index-number">${String(i+1).padStart(2,'0')}</span><div>${heading(h,'h3')}${para(p)}</div></article>`).join('')}</div>`);
@@ -172,14 +184,14 @@ calculator+=section('features',l('输入与输出','Inputs & outputs'),`<div cla
  ].map(([a,b])=>`<article><div>${heading(a,'h3')}${para(b)}</div></article>`).join('')}</div>${actions(external(l('使用计算工具','Use the calculator'),projects[1].external))}`);
 page(projects[1].href,projects[1].title,calculator);
 
-let honors=scene('top',l('成果与荣誉','Recognition'),para(l('成果与荣誉 · 2025','Recognition · 2025'),'eyebrow')+heading(l('成果与荣誉','Achievements & honors'),'h1')+para(l('竞赛、专利申请与测试记录。','Competitions, patent application and testing records.'),'lead'),cover('honors','center 42%',true),'recognition-scene detail-hero');
-honors+=section('competition',l('第40届全国青少年科技创新大赛','40th national youth science & technology innovation contest'),`<ol class="award-list">${awards.map((a,i)=>`<li>${i===0?'<span class="award-highlight">':''}${t(a)}${i===0?'</span>':''}</li>`).join('')}</ol>${note(l('2025 年。','2025.'))}`);
+let honors=scene('top',l('成果与荣誉','Recognition'),heading(l('成果与荣誉','Achievements & honors'),'h1'),cover('honors','center 42%',true),'recognition-scene detail-hero');
+honors+=section('competition',l('第40届全国青少年科技创新大赛','40th national youth science & technology innovation contest'),`<ol class="award-list">${awards.map((a,i)=>`<li>${i===0?'<span class="award-highlight">':''}${t(a)}${i===0?'</span>':''}</li>`).join('')}</ol>`);
 honors+=section('results',l('其他成果','Other results'),`<div class="technical-list">${otherResults.map(([a,b])=>`<article><div>${heading(a,'h3')}${para(b)}</div></article>`).join('')}</div>`);
 honors+=section('photos',l('证书与照片','Certificates & photographs'),`<div class="award-gallery">${[1,2,3,4].map(i=>{const dims=[[1500,2000],[4096,3072],[4096,3072],[4096,3072]][i-1];return simpleImage(`assets/img/award-${i}.jpg`,l(`获奖照片 ${i}`,`Award photograph ${i}`),...dims)}).join('')}</div>`);
 page('awards.html',l('成果与荣誉','Achievements & honors'),honors);
 
 const globeBlock=`<div class="geo-layout"><div class="geo-frame" data-earth><p class="geo-loading">${t('进入视区后加载地球…','Earth loads when it enters view…')}</p></div><div class="geo-copy">${heading(l('青海在地球上的位置','Qinghai on Earth'),'h2')}${para(l('位于青藏高原东北部。地球图标记青海省内的示意点，不是行政边界。太阳光照和晨昏线按当前 UTC 时间计算。','On the northeastern Tibetan Plateau. A representative point marks Qinghai, not its administrative boundary. Sunlight and the terminator follow current UTC time.'))}<p class="geo-date" data-utc-time></p>${note(l('可拖动旋转，也可暂停。西宁日出、日落在地球下方按北京时间显示。','Drag to rotate or pause. Xining’s estimated sunrise and sunset are shown below the globe in Beijing time.'))}</div></div>`;
-let qinghai=scene('top',l('青海省','Qinghai'),para(l('中国 · 青海省','Qinghai · China'),'eyebrow')+heading(l('青海省','Qinghai'),'h1')+para(l('省会西宁，位于青藏高原东北部。','Capital: Xining. Northeastern Tibetan Plateau.'),'lead')+actions(button(l('地理介绍','Geography'),'#geography')+button(l('摄影图册','Photo albums'),'#albums')),scenePhoto(itemsById['kunlun-hoh-xil'],true),'qinghai-scene detail-hero');
+let qinghai=scene('top',l('青海省','Qinghai'),heading(l('青海省','Qinghai'),'h1')+actions(button(l('地理介绍','Geography'),'#geography')+button(l('摄影图册','Photo albums'),'#albums')),scenePhoto(itemsById['kunlun-hoh-xil'],true),'qinghai-scene detail-hero');
 qinghai+=section('geography',l('地理概览','Geographic overview'),`<div class="facts-grid"><article>${heading(l('位置与地形','Location & terrain'),'h3')}${para(l('青海位于中国西部。昆仑山、祁连山、柴达木盆地和高原腹地构成多样的地形；不同区域的海拔和气候差异很大。','Qinghai is in western China. The Kunlun and Qilian mountains, Qaidam Basin and plateau interior form varied terrain; elevation and climate differ substantially by area.'))}</article><article>${heading(l('河流与湖泊','Rivers & lakes'),'h3')}${para(l('长江、黄河与澜沧江的源区位于青海。青海湖位于省内东北部；柴达木盆地有察尔汗等盐湖。','Qinghai contains headwaters of the Yangtze, Yellow and Lancang rivers. Qinghai Lake is in the northeast of the province; the Qaidam Basin contains salt lakes including Qarhan.'))}</article><article>${heading(l('城市与交通','Cities & transport'),'h3')}${para(l('西宁是省会，格尔木是青藏交通的重要节点。青藏铁路和 G109 国道经过昆仑山口、沱沱河一带通往西藏。','Xining is the provincial capital and Golmud a transport hub. The Qinghai–Tibet railway and G109 pass through the Kunlun Pass and Tuotuohe region toward Tibet.'))}</article></div>`);
 qinghai+=section('qinghai-lake',l('青海湖','Qinghai Lake'),`<div class="source-feature"><figure>${img('assets/external/qinghai-lake-nasa.jpg',l('青海湖卫星影像','Satellite view of Qinghai Lake'),'width="1469" height="979" loading="lazy"')}<figcaption>${t('图源：NASA Earth Observatory / Allison Nussbaum，使用 USGS Landsat 数据。','Source: NASA Earth Observatory / Allison Nussbaum, using USGS Landsat data.')} <a href="https://science.nasa.gov/earth/earth-observatory/shifting-sand-spits-151316/" target="_blank" rel="noopener">${t('原文 ↗','Source ↗')}</a></figcaption></figure><div class="prose">${heading(l('青海湖','Qinghai Lake'),'h2')}${para(l('中国最大的内陆咸水湖，位于青海省东北部。它是高原水文、候鸟迁徙和区域生态变化的重要地理对象。','China’s largest inland saltwater lake, in northeastern Qinghai. It is a major geographic feature for plateau hydrology, migratory birds and regional ecological change.'))}</div></div>`);
 qinghai+=`<section class="content-section geo-section" id="earth"><div class="container">${globeBlock}</div></section>`;
@@ -220,6 +232,9 @@ if(fs.existsSync(snapshotFile)){
 }
 for(const file of pages)fs.copyFileSync(path.join(root,file),path.join(out,file));
 if(fs.existsSync(path.join(root,'robots.txt')))fs.copyFileSync(path.join(root,'robots.txt'),path.join(out,'robots.txt'));
+// IndexNow public ownership marker, used to request recrawling of stale search results.
+const indexNowKey='803e5319910d45edaa0b373ff82bd78a';
+fs.writeFileSync(path.join(out,indexNowKey+'.txt'),indexNowKey);
 fs.writeFileSync(path.join(out,'.nojekyll'),'');
 fs.writeFileSync(path.join(root,'content/generated-pages.json'),JSON.stringify(pages,null,2)+'\n');
 console.log(`Built ${pages.length} UTF-8 pages into public/.`);

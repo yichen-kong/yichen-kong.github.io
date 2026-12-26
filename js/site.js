@@ -145,6 +145,11 @@ document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener
   button.focus();
 }));
 
+document.querySelectorAll('[data-open-cv]').forEach(link=>{
+  const data=link.closest('.cv-panel').querySelector('[download]').href.split(',')[1];
+  const bytes=Uint8Array.from(atob(data),char=>char.charCodeAt(0));
+  link.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+});
 const cvTabs=[...document.querySelectorAll('[data-cv-tab]')];
 function selectCV(lang,focus=false){
   cvTabs.forEach(tab=>{

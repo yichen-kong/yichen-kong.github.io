@@ -35,3 +35,20 @@ test('Pages retain language choice, dynamic year and restricted document links',
   assert.match(read('documents.html'),/mailto:/);
   assert.match(read('album-xining.html'),/申请原图/);
 });
+
+test('The CV can be downloaded in either language without restoring indexed PDF paths',()=>{
+  const cv=read('resume.html');
+  const links=[...cv.matchAll(/href="data:application\/pdf;base64,([^"]+)" download="Yichen-Kong-(zh|en).pdf"/g)];
+  assert.equal(links.length,2);
+  for(const [,data] of links)assert.equal(Buffer.from(data,'base64').subarray(0,5).toString(),'%PDF-');
+  assert.doesNotMatch(cv,/邮件申请|申请简历/);
+  assert.match(home,/很高兴认识你/);
+  assert.doesNotMatch(home,/申请简历|我住在西宁|成果与荣誉 · 2025/);
+  assert.match(home,/name="robots" content="noindex/);
+  assert.doesNotMatch(read('robots.txt'),/Disallow: *\//);
+});
+test('Both variants share the drawing coordinates on transparent backgrounds',()=>{
+  const marks=read('identity.html').split('class="logo-variants"')[1].split('class="collage-gallery"')[0];
+  assert.equal(marks.match(/viewBox="66.48 216.50 891.04 591.00"/g)?.length,2);
+  assert.doesNotMatch(marks,/<rect |<image /);
+});
