@@ -7,7 +7,7 @@ const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8').replace(/^\uF
 const media=read('content/gallery.json');
 const out=path.join(root,'public');
 fs.mkdirSync(out,{recursive:true});
-const VERSION='20261228-1';
+const VERSION='20261228-2';
 const escape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const l=(zh,en)=>({zh,en});
 const t=(zh,en)=>{const v=typeof zh==='object'?zh:l(zh,en);return `<span class="lang-zh">${escape(v.zh)}</span><span class="lang-en" lang="en">${escape(v.en)}</span>`};
@@ -127,7 +127,7 @@ const downloadRows=docs=>`<div class="document-list">${docs.map(d=>`<article>${h
 const simpleImage=(src,title,width,height)=>`<a class="zoom-image" href="${src}" data-gallery-image data-width="${width}" data-height="${height}" ${attr('aria-label','放大查看：'+title.zh,'Enlarge: '+title.en)}>${img(src,title,`width="${width}" height="${height}" loading="lazy"`)}<span>${t('放大查看','Enlarge')} ↗</span></a>`;
 const albumCover=group=>{const item=itemsById[group.itemIds[0]];return `<a class="album-card" href="album-${group.id}.html">${img(item.thumbnail,item.title,`width="${item.previews[0].width}" height="${item.previews[0].height}" loading="lazy"`)}<div><h3>${t(group.title)}</h3><p>${t(group.region||l('拍摄记录','Field photographs'))} <span>· ${group.itemIds.length} ${t('张','images')}</span></p></div><span class="album-arrow" aria-hidden="true">↗</span></a>`;};
 
-const discussionPhoto=(eager=false)=>`<picture class="scene-background">${img('assets/covers/discussion.jpg',l('',''),`width="1800" height="2520" loading="${eager?'eager':'lazy'}"`)}</picture>`;
+const discussionPhoto=(eager=false)=>cover('discussion','50% 54%',eager);
 const logoLockup=`<div class="identity-lockup reveal">
  ${img('assets/logo/LapLab_Golden_color.svg',l('LapLab 标志','LapLab logo'),'class="cover-logo" width="1024" height="1024" fetchpriority="high"')}
  <div class="identity-text"><h1>孔一宸</h1><p class="latin-name">YICHEN KONG</p>${para(site.location,'location')}${actions(button(l('了解我的 LOGO 与名称','About the logo & name'),'identity.html'))}</div></div>`;
@@ -137,7 +137,7 @@ home+=scene('recoverable',projects[0].title,para(projects[0].eyebrow,'eyebrow')+
  `<div class="aircraft-stage">${img('assets/covers/aircraft-airframe.webp',l('自主控制可回收探空飞行器 CAD 图','CAD drawing of the recoverable sounding aircraft'),'width="827" height="566" loading="lazy"')}</div>`,'aircraft-scene');
 home+=scene('calculator',projects[1].title,para(projects[1].eyebrow,'eyebrow')+heading(projects[1].title)+para(projects[1].summary,'lead')+actions(button(l('项目详情','Explore project'),projects[1].href)+external(l('打开计算工具','Open calculator'),projects[1].external)),
  `<div class="calculator-stage">${img('assets/covers/calculator-1600.webp',l('计算工具界面','Calculator interface'),'width="1255" height="1366" loading="lazy"')}</div>`,'calculator-scene');
-home+=scene('recognition',l('成果与荣誉','Recognition'),heading(l('成果与荣誉','Achievements & honors'))+actions(button(l('查看成果','View recognition'),'awards.html')+button(l('论坛演讲','Invited talk'),'awards.html#wla')),cover('honors','center 42%'),'recognition-scene');
+home+=scene('recognition',l('成果与荣誉','Recognition'),heading(l('成果与荣誉','Achievements & honors'))+actions(button(l('查看全部','View all'),'awards.html')),cover('honors','center 42%'),'recognition-scene');
 home+=scene('qinghai',l('青海','Qinghai'),heading(l('青海','Qinghai'))+actions(button(l('了解青海','Explore Qinghai'),'qinghai.html')+button(l('沱沱河','Tuotuohe'),'tuotuohe.html')),scenePhoto(itemsById['kunlun-hoh-xil']),'qinghai-scene');
 home+=scene('discussion',l('留言与讨论','Discussion'),heading(l('留言与讨论','Discussion'))+actions(button(l('查看留言','Read discussion'),'discussion.html')+external(l('发表留言','Post a comment'),site.discussion)),discussionPhoto(),'discussion-scene');
 const contactItems=[
@@ -196,7 +196,14 @@ calculator+=section('features',l('输入与输出','Inputs & outputs'),`<div cla
  ].map(([a,b])=>`<article><div>${heading(a,'h3')}${para(b)}</div></article>`).join('')}</div>${actions(external(l('使用计算工具','Use the calculator'),projects[1].external))}`);
 page(projects[1].href,projects[1].title,calculator);
 
-let honors=scene('top',l('成果与荣誉','Recognition'),heading(l('成果与荣誉','Achievements & honors'),'h1'),cover('honors','center 42%',true),'recognition-scene detail-hero');
+let honors=`<header id="top" class="page-intro awards-intro"><div class="container">
+ ${heading(l('成果与荣誉','Achievements & honors'),'h1')}
+ <nav class="awards-index" ${attr('aria-label','本页目录','On this page')}>
+  <a href="#wla">${t('受邀演讲','Invited talk')}</a>
+  <a href="#competition">${t('竞赛与证书','Awards & certificates')}</a>
+  <a href="#results">${t('其他成果','Other results')}</a>
+ </nav>
+</div></header>`;
 const forumPhotos=[
  ['talk',3200,2133,'介绍变斜翼设计','Presenting the variable oblique wing'],
  ['model',2133,3200,'展示探空飞行器模型','Showing the sounding aircraft model'],
@@ -207,9 +214,8 @@ const forumPhotos=[
 honors+=section('wla',l('2026 世界顶尖科学家论坛','World Laureates Forum 2026'),`
  <div class="prose">${para(l('我受邀在未来科学家大会上演讲，带去了探空飞行器模型，介绍了变斜翼的设计。','I was invited to speak at the Future Scientists Forum, where I showed a model of my sounding aircraft and explained its variable oblique wing.'))}</div>
  <div class="forum-photos">${forumPhotos.map(([file,w,h,zh,en])=>simpleImage('assets/events/wla-2026/'+file+'.jpg',l(zh,en),w,h)).join('')}</div>`);
-honors+=section('competition',l('第40届全国青少年科技创新大赛','40th national youth science & technology innovation contest'),`<ol class="award-list">${awards.map((a,i)=>`<li>${i===0?'<span class="award-highlight">':''}${t(a)}${i===0?'</span>':''}</li>`).join('')}</ol>`);
+honors+=section('competition',l('第 40 届全国青少年科技创新大赛','40th national youth science & technology innovation contest'),`<ol class="award-list">${awards.map((a,i)=>`<li>${i===0?'<span class="award-highlight">':''}${t(a)}${i===0?'</span>':''}</li>`).join('')}</ol><div id="photos" class="award-gallery">${[1,2,3,4].map(i=>{const dims=[[1500,2000],[4096,3072],[4096,3072],[4096,3072]][i-1];return simpleImage(`assets/img/award-${i}.jpg`,l(`获奖照片 ${i}`,`Award photograph ${i}`),...dims)}).join('')}</div>`);
 honors+=section('results',l('其他成果','Other results'),`<div class="technical-list">${otherResults.map(([a,b])=>`<article><div>${heading(a,'h3')}${para(b)}</div></article>`).join('')}</div>`);
-honors+=section('photos',l('证书与照片','Certificates & photographs'),`<div class="award-gallery">${[1,2,3,4].map(i=>{const dims=[[1500,2000],[4096,3072],[4096,3072],[4096,3072]][i-1];return simpleImage(`assets/img/award-${i}.jpg`,l(`获奖照片 ${i}`,`Award photograph ${i}`),...dims)}).join('')}</div>`);
 page('awards.html',l('成果与荣誉','Achievements & honors'),honors);
 
 const globeBlock=`<div class="geo-layout"><div class="geo-frame" data-earth><p class="geo-loading">${t('进入视区后加载地球…','Earth loads when it enters view…')}</p></div><div class="geo-copy">${heading(l('青海在地球上的位置','Qinghai on Earth'),'h2')}${para(l('位于青藏高原东北部。地球图标记青海省内的示意点，不是行政边界。太阳光照和晨昏线按当前 UTC 时间计算。','On the northeastern Tibetan Plateau. A representative point marks Qinghai, not its administrative boundary. Sunlight and the terminator follow current UTC time.'))}<p class="geo-date" data-utc-time></p>${note(l('可拖动旋转，也可暂停。西宁日出、日落在地球下方按北京时间显示。','Drag to rotate or pause. Xining’s estimated sunrise and sunset are shown below the globe in Beijing time.'))}</div></div>`;

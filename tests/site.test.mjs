@@ -63,6 +63,17 @@ test('No blocking language picker, public metadata contains no contact details',
   assert.doesNotMatch(read('identity.html'),/研驰宸迹/);
   assert.match(read('awards.html'),/2026 世界顶尖科学家论坛/);
   assert.equal(read('awards.html').match(/src="assets\/events\/wla-2026\//g).length,5);
-  assert.match(home,/src="assets\/covers\/discussion.jpg"/);
-  assert.match(read('discussion.html'),/src="assets\/covers\/discussion.jpg"/);
+  assert.match(home,/src="assets\/covers\/discussion-1600.webp"/);
+  assert.match(read('discussion.html'),/src="assets\/covers\/discussion-1600.webp"/);
+});
+
+test('One recognition entry leads to the talk, awards with certificates, and other results',()=>{
+  const section=home.split('id="recognition"')[1].split('</section>')[0];
+  assert.equal(section.match(/href="awards.html/g)?.length,1);
+  const detail=read('awards.html');
+  assert.doesNotMatch(detail,/recognition-scene/);
+  assert.match(detail,/id="wla"[\s\S]*id="competition"[\s\S]*id="photos"[\s\S]*id="results"/);
+  for(const page of [home,read('discussion.html')]){
+    for(const size of [900,1600,2400])assert.ok(page.includes(`discussion-${size}.webp`));
+  }
 });
