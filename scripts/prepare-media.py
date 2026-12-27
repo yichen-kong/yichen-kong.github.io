@@ -582,11 +582,11 @@ def contact_sheet(public, destination):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--source-root", type=Path, default=ROOT.parent)
+    parser.add_argument("--source-root", type=Path, default=ROOT.parent / "originals")
     parser.add_argument("--brand-source", type=Path)
     parser.add_argument("--node", type=Path, default=RUNTIME / "node/bin/node.exe")
     parser.add_argument("--sharp", type=Path, default=RUNTIME / "node/node_modules/sharp")
-    parser.add_argument("--qa", type=Path, default=ROOT.parent / "qa-media.jpg")
+    parser.add_argument("--qa", type=Path, default=ROOT.parent / "work" / "qa-media.jpg")
     parser.add_argument("--force", action="store_true", help="Regenerate rather than use hash-checked cache")
     parser.add_argument("--verify-only", action="store_true", help="Read-only verification of manifests and assets")
     args = parser.parse_args()

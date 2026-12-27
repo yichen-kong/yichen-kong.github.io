@@ -28,6 +28,16 @@ The redundant source PNG is not shipped.
 
 ## Terrain
 
+The interactive view uses `qinghai-relief.json`, a 481 × 333 grid of nearest-pixel
+heights in metres from [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
+(Terrarium zoom 6, tiles x47–50, y24–26). Credit © Mapzen, elevation data
+from the sources listed in [Tilezen attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+Rebuild with `python scripts/sample-relief.py CACHE`, using the original
+`terrain-X-Y.png` tiles in CACHE. Display exaggeration is 12×. This rectangle
+includes neighboring areas and is unsuitable for surveying.
+
+## Archived SRTM sample
+
 `qinghai-dem.json` is a self-hosted, point-sampled subset of NASA/USGS SRTMGL3
 Version 3 (SRTM 90 m) queried through the public Open Topo Data API:
 
@@ -132,8 +142,7 @@ reduced motion. While paused/reduced-motion and visible, one redraw every 10 s
 keeps UTC lighting current. Terrain never auto-animates. Manual drag/arrow
 controls pause globe auto-rotation; Return to Qinghai stays home until resumed.
 Home and arrow keys work on the focused canvas; equivalent buttons support
-keyboard and touch access. Single-finger drag belongs to the canvas; scrolling
-the surrounding page is unchanged.
+keyboard and touch access. Horizontal drag rotates the view. Vertical touch scrolling stays with the browser.
 
 WebGL2/context loss, shader failure, missing/invalid assets or a 30 s loading
 timeout replace the canvas with translated explanatory text. Reload to retry.

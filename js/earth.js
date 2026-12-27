@@ -14,7 +14,7 @@ const XINING = Object.freeze({ latitude: 36.6171, longitude: 101.7782 });
 const instances = new WeakMap();
 const THREE_URL = new URL('../assets/vendor/earth/three.module.min.js', import.meta.url);
 const TEXTURE_URL = new URL('../assets/earth/blue-marble-2048.jpg', import.meta.url);
-const DEM_URL = new URL('../assets/earth/qinghai-dem.json', import.meta.url);
+const DEM_URL = new URL('../assets/earth/qinghai-relief.json', import.meta.url);
 
 // Deliberately a representative interior point, NOT Xining or an official centroid.
 export const QINGHAI = Object.freeze({ latitude: 35.5, longitude: 96 });
@@ -164,13 +164,13 @@ const words = {
     loading: 'Loading locally hosted geographic data…',
     failed: '3D view unavailable (graphics context or local asset failure).',
     earthFallback: 'Qinghai, China: representative interior point 35.5°N, 96°E, not Xining or an official centroid. The last calculated UTC subsolar point and its timestamp are listed below. Reload to retry 3D.',
-    terrainFallback: 'Qinghai bounding region: 89.3–103.1°E, 31.5–39.3°N, including adjacent regions. The downloadable SRTM grid contains measured elevations, not a synthetic landscape.',
+    terrainFallback: 'Qinghai bounding region: 89.3–103.1°E, 31.5–39.3°N, including adjacent regions. The elevation grid is available below.',
     controls: 'View controls', home: 'Return to Qinghai', reset: 'Reset terrain view',
     pause: 'Pause rotation', play: 'Resume rotation', reduced: 'Rotation paused: reduced motion',
     closer:'Zoom in', farther:'Zoom out', left: 'Rotate left', right: 'Rotate right', up: 'Rotate up', down: 'Rotate down',
     earthCaption: 'NASA Blue Marble / NASA GSFC (2004 release; historical composite, not live imagery). Marker: Qinghai interior, 35.5°N 96°E, not a provincial boundary. Gold line: geometric terminator, NOAA/Meeus UTC calculation, refreshed every 10 s. Auto-rotation changes only the view, not the time.',
-    terrainCaption: 'NASA/USGS SRTM v3 via Open Topo Data; February 2000 elevations. Qinghai bounding rectangle: 89.3–103.1°E, 31.5–39.3°N, including neighboring regions, not a provincial boundary. 97 × 65 samples, about 13.1 × 13.6 km apart near 35.4°N; WGS84 / EGM96 metres. Vertical exaggeration 12×; elevation colours, not satellite imagery. Not survey-grade.',
-    legend: 'Elevation colours: green 2,500 m · ochre 4,000 m · white 6,000 m. Initial view faces north.',
+    terrainCaption: 'Mapzen Terrain Tiles · 481 × 333 samples from 89.3–103.1° E and 31.5–39.3° N. The area includes neighboring regions. Vertical scale exaggerated 12×. For visualization only.',
+    legend: 'Elevation · 1,000 m – 6,000 m     /     Vertical scale ×12     /     North up on reset',
     sources: 'Sources & limitations', download: 'Download measured elevation grid',
     sourceFile: 'Full provenance', daily: 'Xining · estimated', sunrise: 'Sunrise', sunset: 'Sunset',
     beijing: 'Beijing UTC+8', noEvent: 'No event',
@@ -184,13 +184,13 @@ const words = {
     loading: '正在加载本地地理数据…',
     failed: '三维视图不可用（图形上下文或本地资源加载失败）。',
     earthFallback: '中国青海：省内示意点为北纬 35.5°、东经 96°，不是西宁，也不是官方地理中心。下方显示最后计算的太阳直射点及其 UTC 时间。刷新页面可重试三维视图。',
-    terrainFallback: '青海覆盖矩形：东经 89.3–103.1°、北纬 31.5–39.3°，包含相邻地区。可下载的 SRTM 网格包含真实高程，并非生成的山地。',
+    terrainFallback: '青海覆盖矩形：东经 89.3–103.1°、北纬 31.5–39.3°，包含相邻地区。下方可下载高程数据。',
     controls: '视图控制', home: '返回青海', reset: '重置地形视角',
     pause: '暂停旋转', play: '继续旋转', reduced: '已暂停旋转：减少动态效果',
     closer:'放大', farther:'缩小', left: '向左旋转', right: '向右旋转', up: '向上旋转', down: '向下旋转',
     earthCaption: 'NASA Blue Marble / NASA GSFC（2004 年发布，历史合成影像，非实时卫星图）。标记：青海省内北纬 35.5°、东经 96°，并非省界。金线：几何晨昏线，基于 NOAA/Meeus 算法按 UTC 每 10 秒更新。自动旋转只改变视角，不加速时间。',
-    terrainCaption: 'NASA/USGS SRTM v3 高程，经 Open Topo Data 获取，采集于 2000 年 2 月。覆盖青海及邻近地区的矩形：东经 89.3–103.1°、北纬 31.5–39.3°，不是行政边界图。97 × 65 个采样点，在北纬 35.4° 附近间距约 13.1 × 13.6 千米，WGS84 / EGM96，单位米。垂直夸张 12 倍；按高程着色，并非卫星影像。不可用于测绘。',
-    legend: '高程色标：绿色 2500 米 · 黄褐色 4000 米 · 白色 6000 米。初始视角面向北方。',
+    terrainCaption: '高程取自 Mapzen Terrain Tiles，共 481 × 333 个采样点。范围为东经 89.3° 至 103.1°、北纬 31.5° 至 39.3°，包含青海周边地区。垂直方向放大 12 倍，仅供地形展示。',
+    legend: '海拔 1,000 至 6,000 米　·　垂直放大 12 倍　·　复位后上方为北',
     sources: '来源与局限', download: '下载真实高程网格',
     sourceFile: '完整来源', daily: '西宁 · 估算', sunrise: '日出', sunset: '日落',
     beijing: '北京时间 UTC+8', noEvent: '当日无此事件',
@@ -222,7 +222,7 @@ function mount(container, kind) {
   const viewport = doc.createElement('div');
   viewport.className = 'earth-viewport';
   viewport.style.width = '100%';
-  viewport.style.aspectRatio = kind === 'earth' ? '1' : '4 / 3';
+  viewport.style.aspectRatio = kind === 'earth' ? '1' : '3 / 2';
   const canvas = doc.createElement('canvas');
   canvas.className = 'earth-renderer';
   canvas.style.width = '100%';
@@ -255,7 +255,7 @@ function mount(container, kind) {
   const download = doc.createElement('a');
   if (kind === 'terrain') {
     download.href = DEM_URL.href;
-    download.download = 'qinghai-dem.json';
+    download.download = 'qinghai-relief.json';
     caption.append(' · ', download);
   }
   const buttons = {};
@@ -275,7 +275,7 @@ function mount(container, kind) {
     if (!ready || failed) return;
     automatic = false;
     model.move(dx, dy);
-    translate();
+    if (!pointer) translate();
     requestDraw();
   }
   button(kind === 'earth' ? 'home' : 'reset', () => {
@@ -408,7 +408,7 @@ function mount(container, kind) {
     const width = viewport.getBoundingClientRect().width;
     sized = width > 0;
     if (renderer && sized) {
-      const height = width * (kind === 'earth' ? 1 : 0.75);
+      const height = width * (kind === 'earth' ? 1 : 2/3);
       renderer.setPixelRatio(Math.min(win.devicePixelRatio || 1, 2));
       renderer.setSize(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)), false);
       camera.aspect = width / height;
@@ -450,14 +450,15 @@ function mount(container, kind) {
       if (disposed || failed) return;
       renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
       renderer.outputColorSpace = T.SRGBColorSpace;
-      renderer.setClearColor(0x050b13, 1);
+      renderer.setClearColor(0x030507, 0);
       renderer.debug.onShaderError = () => { throw new Error('Earth shader compilation failed'); };
       scene = new T.Scene();
       camera = new T.PerspectiveCamera(38, 1, 0.01, 30);
       const keep = resource => { disposables.add(resource); return resource; };
       model = kind === 'earth'
         ? makeEarth(T, scene, camera, image, keep)
-        : makeTerrain(T, scene, camera, data, keep);
+        : await makeTerrain(T, scene, camera, data, keep, () => disposed || failed);
+      if (disposed || failed) return;
       ready = true;
       canvas.hidden = false;
       translate();
@@ -489,10 +490,8 @@ function mount(container, kind) {
     requestDraw();
   };
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(canvas, event, endDrag);
-  // Suppress only single-finger gestures on the viewer; no global scroll or CSS changes.
-  for (const event of ['touchstart', 'touchmove']) {
-    listen(canvas, event, e => { if (e.touches.length === 1) e.preventDefault(); }, { passive: false });
-  }
+  // Leave vertical touch scrolling to the browser.
+
   listen(canvas, 'keydown', event => {
     const delta = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[event.key];
     if (delta) { event.preventDefault(); manual(...delta); }
@@ -663,44 +662,54 @@ function makeEarth(T, scene, camera, image, keep) {
   return model;
 }
 
-function makeTerrain(T, scene, camera, grid, keep) {
+async function makeTerrain(T, scene, camera, grid, keep, cancelled) {
   const count = grid.rows * grid.columns, positions = new Float32Array(count * 3);
-  const colours = new Float32Array(count * 3), indices = [];
+  const colours = new Float32Array(count * 3);
+  const indices = new Uint32Array(6*(grid.rows-1)*(grid.columns-1));
+  let cursor=0;
   const widthMetres = terrainVertex(grid, 0, grid.columns - 1).x * 2;
   const scale = 2.6 / widthMetres;
-  const low = new T.Color(0x557c59), mid = new T.Color(0xb0a071), high = new T.Color(0xf1f1ec);
+  const stops = [[900,0x153747],[2500,0x417275],[3300,0x789381],[4000,0xb6ac88],[4800,0xcfc5af],[5500,0xedf3fc],[6300,0xffffff]];
+  const ramp = stops.map(([height,hex])=>[height,new T.Color(hex)]);
+  const color = new T.Color();
   for (let row = 0; row < grid.rows; row++) {
+    if (row && row%48===0) {
+      await new Promise(resolve=>setTimeout(resolve,0));
+      if(cancelled())return;
+    }
     for (let col = 0; col < grid.columns; col++) {
       const i = row * grid.columns + col, p = terrainVertex(grid, row, col);
       positions.set([p.x * scale, p.y * scale, p.z * scale], i * 3);
       const height = grid.elevations[i];
-      const color = height < 4000
-        ? low.clone().lerp(mid, Math.max(0, Math.min(1, (height - 2500) / 1500)))
-        : mid.clone().lerp(high, Math.max(0, Math.min(1, (height - 4000) / 2000)));
-      colours.set([color.r, color.g, color.b], i * 3);
+      let band=1;
+      while(band<ramp.length-1 && height>ramp[band][0])band++;
+      const [lo,c0]=ramp[band-1], [hi,c1]=ramp[band];
+      color.copy(c0).lerp(c1, Math.max(0,Math.min(1,(height-lo)/(hi-lo)))).toArray(colours,i*3);
       if (row < grid.rows - 1 && col < grid.columns - 1) {
         // North-to-south rows: winding must face +Y, not below the terrain.
-        indices.push(i, i + grid.columns, i + 1, i + 1, i + grid.columns, i + grid.columns + 1);
+        const next=i+grid.columns;
+        indices[cursor++]=i; indices[cursor++]=next; indices[cursor++]=i+1;
+        indices[cursor++]=i+1; indices[cursor++]=next; indices[cursor++]=next+1;
       }
     }
   }
   const geometry = keep(new T.BufferGeometry());
   geometry.setAttribute('position', new T.BufferAttribute(positions, 3));
   geometry.setAttribute('color', new T.BufferAttribute(colours, 3));
-  geometry.setIndex(indices);
+  geometry.setIndex(new T.BufferAttribute(indices,1));
   geometry.computeVertexNormals();
   const material = keep(new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }));
   scene.add(new T.Mesh(geometry, material));
-  scene.add(new T.HemisphereLight(0xcbe7ff, 0x40452d, 2));
-  const light = new T.DirectionalLight(0xfff0dc, 2.6);
-  light.position.set(-2, 4, -3);
+  scene.add(new T.HemisphereLight(0xdceaff, 0x394551, 1.6));
+  const light = new T.DirectionalLight(0xfff1dc, 3.1);
+  light.position.set(-4, 3, -2);
   scene.add(light); // Cartographic hillshade, deliberately NOT live solar illumination.
   let azimuth = 0, elevation = 0.85;
   function updateCamera() {
-    const distance = 4.15;
+    const distance = 3.85;
     camera.position.set(distance * Math.cos(elevation) * Math.sin(azimuth),
       distance * Math.sin(elevation), distance * Math.cos(elevation) * Math.cos(azimuth));
-    camera.lookAt(0, 0.08, 0);
+    camera.lookAt(0, 0.0, 0);
   }
   updateCamera();
   return {

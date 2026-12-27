@@ -7,7 +7,7 @@ const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8').replace(/^\uF
 const media=read('content/gallery.json');
 const out=path.join(root,'public');
 fs.mkdirSync(out,{recursive:true});
-const VERSION='20261226-dark4';
+const VERSION='20261228-1';
 const escape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const l=(zh,en)=>({zh,en});
 const t=(zh,en)=>{const v=typeof zh==='object'?zh:l(zh,en);return `<span class="lang-zh">${escape(v.zh)}</span><span class="lang-en" lang="en">${escape(v.en)}</span>`};
@@ -32,7 +32,7 @@ const img=(src,alt,extra='')=>{
  if(src.endsWith('_white.svg'))svg=svg.replace('0 0 1024 1024','66.48 216.50 891.04 591.00');
  if(src.endsWith('Drafting_Black.svg'))svg=svg.replace(/<rect [^>]*\/>/,'');
  if(src.endsWith('_color.svg')&&!extra.includes('cover-logo'))svg=svg.replace('0 0 1024 1024','112 255 800 514');
- return svg.replace(/<svg /,`<svg role="img" ${attr('aria-label',alt.zh,alt.en)} ${extra.match(/class="[^"]+"/)?.[0]||''} `).replaceAll('id="','id="'+prefix).replaceAll('url(#','url(#'+prefix);
+ return svg.replace(/ width="[^"]+mm" height="[^"]+mm"/,'').replace(/<svg /,`<svg role="img" ${attr('aria-label',alt.zh,alt.en)} ${extra.match(/class="[^"]+"/)?.[0]||''} `).replaceAll('id="','id="'+prefix).replaceAll('url(#','url(#'+prefix);
 };
 const photo=(item,cls='',eager=false)=>img(item.src,item.title,`class="${cls}" width="${item.width}" height="${item.height}" srcset="${item.srcset}" sizes="(max-width: 760px) 94vw, 55vw" loading="${eager?'eager':'lazy'}"`);
 const cover=(name,position='center',eager=false)=>`<picture class="scene-background" style="--image-position:${position}"><img src="assets/covers/${name}-1600.webp" srcset="assets/covers/${name}-900.webp 900w, assets/covers/${name}-1600.webp 1600w${name==='calculator'?'':`, assets/covers/${name}-2400.webp 2400w`}" sizes="100vw" alt="" width="1920" height="1280" loading="${eager?'eager':'lazy'}" ${eager?'fetchpriority="high"':''}></picture>`;
@@ -85,24 +85,35 @@ function page(file,title,body,{home=false,desc,extraHead=''}={}) {
  const umamiTag=umamiId?`\n <script defer src="https://cloud.umami.is/script.js" data-website-id="${escape(umamiId)}"></script>`:'';
  const analyticsEndpoint=(process.env.ANALYTICS_ENDPOINT||'').trim().replace(/\/$/,'');
  const analyticsTag=analyticsEndpoint?`\n <meta name="analytics-endpoint" content="${escape(analyticsEndpoint)}">`:'';
+ const url='https://yichen-kong.github.io/';
+ const summary=desc?.zh||'孔一宸的个人主页。自主控制可回收探空系统、沱沱河试飞记录与青海摄影。';
+ const person={'@context':'https://schema.org','@type':'Person',name:site.name.zh,alternateName:site.name.en,url};
  const html=`<!doctype html>
 <html lang="zh-CN" data-lang="zh" data-theme="dark"${home?' class="home-page"':''}>
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <title>${escape(zhTitle)}</title>
- <meta name="description" content="${escape(desc?.zh||title.zh)}">
+ <meta name="description" content="${escape(summary)}">
  <meta name="theme-color" content="#030507"><meta name="color-scheme" content="dark"><meta name="referrer" content="same-origin">
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="baiduspider" content="noindex, nofollow, noarchive">
 
- <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml" sizes="any">
+ <meta property="og:type" content="${home?'profile':'website'}">
+ <meta property="og:site_name" content="孔一宸 · Yichen Kong">
+ <meta property="og:title" content="${escape(zhTitle)}">
+ <meta property="og:description" content="${escape(summary)}">
+ <meta property="og:url" content="${url}${home?'':file}">
+ <meta property="og:image" content="${url}assets/events/wla-2026/talk.jpg">
+ <meta property="og:image:alt" content="孔一宸在 2026 世界顶尖科学家论坛演讲">
+ <meta name="twitter:card" content="summary_large_image">
+ ${home?'<script type="application/ld+json">'+JSON.stringify(person)+'</script>':''}
+ <link rel="icon"  href="assets/logo/favicon.svg" type="image/svg+xml" sizes="any">
  <link rel="stylesheet" href="css/site.css?v=${VERSION}">${extraHead}${umamiTag}${analyticsTag}
- <script>try{if(performance.getEntriesByType('navigation')[0]?.type!=='reload' && document.referrer && new URL(document.referrer).origin===location.origin && sessionStorage.getItem('yk-lang'))document.documentElement.dataset.lang=sessionStorage.getItem('yk-lang');else document.documentElement.classList.add('choose')}catch{document.documentElement.classList.add('choose')}</script>
+ <script>(()=>{const el=document.documentElement;let lang;try{lang=localStorage.getItem('yk-lang')}catch{}if(!['zh','en'].includes(lang))lang=/^zh/i.test(navigator.language)?'zh':'en';el.dataset.lang=lang;el.lang=lang==='zh'?'zh-CN':'en'})()</script>
 </head>
 <body data-page="${file}" data-title-zh="${escape(zhTitle)}" data-title-en="${escape(enTitle)}">
-<dialog id="language" aria-label="选择语言 / Choose language"><button data-choice="zh">简体中文 <span>→</span></button><button data-choice="en" lang="en">English <span>→</span></button></dialog>
 ${navigation()}<main id="main">${body}</main>${footer()}${dialogs()}
 <script type="module" src="js/site.js?v=${VERSION}"></script>
 </body></html>\n`;
@@ -116,6 +127,7 @@ const downloadRows=docs=>`<div class="document-list">${docs.map(d=>`<article>${h
 const simpleImage=(src,title,width,height)=>`<a class="zoom-image" href="${src}" data-gallery-image data-width="${width}" data-height="${height}" ${attr('aria-label','放大查看：'+title.zh,'Enlarge: '+title.en)}>${img(src,title,`width="${width}" height="${height}" loading="lazy"`)}<span>${t('放大查看','Enlarge')} ↗</span></a>`;
 const albumCover=group=>{const item=itemsById[group.itemIds[0]];return `<a class="album-card" href="album-${group.id}.html">${img(item.thumbnail,item.title,`width="${item.previews[0].width}" height="${item.previews[0].height}" loading="lazy"`)}<div><h3>${t(group.title)}</h3><p>${t(group.region||l('拍摄记录','Field photographs'))} <span>· ${group.itemIds.length} ${t('张','images')}</span></p></div><span class="album-arrow" aria-hidden="true">↗</span></a>`;};
 
+const discussionPhoto=(eager=false)=>`<picture class="scene-background">${img('assets/covers/discussion.jpg',l('',''),`width="1800" height="2520" loading="${eager?'eager':'lazy'}"`)}</picture>`;
 const logoLockup=`<div class="identity-lockup reveal">
  ${img('assets/logo/LapLab_Golden_color.svg',l('LapLab 标志','LapLab logo'),'class="cover-logo" width="1024" height="1024" fetchpriority="high"')}
  <div class="identity-text"><h1>孔一宸</h1><p class="latin-name">YICHEN KONG</p>${para(site.location,'location')}${actions(button(l('了解我的 LOGO 与名称','About the logo & name'),'identity.html'))}</div></div>`;
@@ -125,9 +137,9 @@ home+=scene('recoverable',projects[0].title,para(projects[0].eyebrow,'eyebrow')+
  `<div class="aircraft-stage">${img('assets/covers/aircraft-airframe.webp',l('自主控制可回收探空飞行器 CAD 图','CAD drawing of the recoverable sounding aircraft'),'width="827" height="566" loading="lazy"')}</div>`,'aircraft-scene');
 home+=scene('calculator',projects[1].title,para(projects[1].eyebrow,'eyebrow')+heading(projects[1].title)+para(projects[1].summary,'lead')+actions(button(l('项目详情','Explore project'),projects[1].href)+external(l('打开计算工具','Open calculator'),projects[1].external)),
  `<div class="calculator-stage">${img('assets/covers/calculator-1600.webp',l('计算工具界面','Calculator interface'),'width="1255" height="1366" loading="lazy"')}</div>`,'calculator-scene');
-home+=scene('recognition',l('成果与荣誉','Recognition'),heading(l('成果与荣誉','Achievements & honors'))+actions(button(l('查看成果','View recognition'),'awards.html')),cover('honors','center 42%'),'recognition-scene');
+home+=scene('recognition',l('成果与荣誉','Recognition'),heading(l('成果与荣誉','Achievements & honors'))+actions(button(l('查看成果','View recognition'),'awards.html')+button(l('论坛演讲','Invited talk'),'awards.html#wla')),cover('honors','center 42%'),'recognition-scene');
 home+=scene('qinghai',l('青海','Qinghai'),heading(l('青海','Qinghai'))+actions(button(l('了解青海','Explore Qinghai'),'qinghai.html')+button(l('沱沱河','Tuotuohe'),'tuotuohe.html')),scenePhoto(itemsById['kunlun-hoh-xil']),'qinghai-scene');
-home+=scene('discussion',l('留言与讨论','Discussion'),para(l('公开讨论','Public discussion'),'eyebrow')+heading(l('留言与讨论','Discussion'))+para(l('问题、建议，或关于项目的讨论。','Questions, suggestions, or a conversation about the projects.'),'lead')+actions(button(l('查看留言','Read discussion'),'discussion.html')+external(l('发表留言','Post a comment'),site.discussion))+note(l('由 GitHub Discussions 提供。阅读无需登录，发帖需 GitHub 账号。','Powered by GitHub Discussions. Read without signing in; a GitHub account is required to post.')),'','discussion-scene');
+home+=scene('discussion',l('留言与讨论','Discussion'),heading(l('留言与讨论','Discussion'))+actions(button(l('查看留言','Read discussion'),'discussion.html')+external(l('发表留言','Post a comment'),site.discussion)),discussionPhoto(),'discussion-scene');
 const contactItems=[
  [l('邮箱','Email'),'13997320897@163.com','mailto:13997320897@163.com'],
  [l('Gmail','Gmail'),'kyc13997320897@gmail.com','mailto:kyc13997320897@gmail.com'],
@@ -141,8 +153,8 @@ home+=`<section class="scene contact-scene" id="contact"><div class="scene-inner
 page('index.html',l('孔一宸','Yichen Kong'),home,{home:true});
 
 // LOGO STORY — transcribed from the supplied Word document, not reinvented.
-let identity=`<section class="page-intro"><div class="container">${crumbs(l('个人简介','About'),'index.html#about',l('LOGO 与名称','Logo & name'))}${para(l('个人标志','Personal identity'),'eyebrow')}${heading(l('我的 LOGO 与名称','My logo & name'),'h1')}${para(l('研驰宸迹 · Chen LapLab','Chen LapLab · 研驰宸迹'),'lead')}</div></section>`;
-identity+=section('names',l('名称','Names'),`<div class="identity-grid"><div class="prose">${heading(l('研驰宸迹','研驰宸迹'),'h3')}${para(l('这是我在 B 站、知乎、嘉立创开源硬件平台等国内网站使用的昵称。“研”代表科研科创，“驰”代表我对汽车、赛车和骑行的热爱，“宸”取自我的名字。与“宸迹”组合，表达追寻理想、走出自己人生轨迹的愿望。','This is the name I use on Chinese platforms including Bilibili, Zhihu and the JLCPCB open-source hardware community. “研” refers to research, “驰” to my interest in cars, motorsport and cycling, and “宸” comes from my name. Together, the name expresses my wish to follow my interests and find my own path.'))}${heading(l('Chen LapLab','Chen LapLab'),'h3')}${para(l('在 YouTube、GitHub 等国际网站，我使用 Chen LapLab、Chen_LapLab 或 LapLab。“Chen”是“宸”的拼音；“Lap”是一圈，来自赛车运动；“Lab”是 Laboratory 的缩写。','On international platforms such as YouTube and GitHub, I use Chen LapLab, Chen_LapLab or LapLab. Chen is the pinyin of 宸, Lap is the unit of a racing circuit, and Lab is short for laboratory.'))}</div><figure class="brand-figure">${img('assets/logo/LapLab_Golden_color.svg',l('LapLab 标志','LapLab logo'),'width="1024" height="1024" loading="lazy"')}</figure></div>`);
+let identity=`<section class="page-intro"><div class="container">${crumbs(l('个人简介','About'),'index.html#about',l('LOGO 与名称','Logo & name'))}${para(l('个人标志','Personal identity'),'eyebrow')}${heading(l('我的 LOGO 与名称','My logo & name'),'h1')}</div></section>`;
+identity+=section('names',l('名称','Names'),`<div class="identity-grid"><div class="prose">${heading(l('Chen LapLab','Chen LapLab'),'h3')}${para(l('在 YouTube、GitHub 等国际网站，我使用 Chen LapLab、Chen_LapLab 或 LapLab。“Chen”是“宸”的拼音；“Lap”是一圈，来自赛车运动；“Lab”是 Laboratory 的缩写。','On international platforms such as YouTube and GitHub, I use Chen LapLab, Chen_LapLab or LapLab. Chen is the pinyin of 宸, Lap is the unit of a racing circuit, and Lab is short for laboratory.'))}</div><figure class="brand-figure">${img('assets/logo/LapLab_Golden_color.svg',l('LapLab 标志','LapLab logo'),'width="1024" height="1024" loading="lazy"')}</figure></div>`);
 const logoVariants=`<div class="logo-variants"><figure class="logo-variant-card logo-mono-card">${img('assets/logo/LapLab_Golden_white.svg',l('LapLab 黑白标志','LapLab monochrome logo'),'width="1024" height="1024" loading="lazy"')}</figure><figure class="logo-variant-card logo-drafting-card">${img('assets/logo/LapLab_Golden_Drafting_Black.svg',l('LapLab 制图草图标志','LapLab drafting logo'),'width="891" height="591" loading="lazy"')}</figure></div>`;
 identity+=section('symbol',l('标志','The mark'),`<div class="prose">${para(l('“Lap”与“Lab”的外形接近。左边的 L 借用了内燃机转速表的分段显示方式，颜色由低转速向高转速变化；右边分别是“ap”和“ab”。右下角为了视觉平衡，没有严格保持对称。','Lap and Lab have similar letterforms. The L on the left borrows the segmented display of an engine tachometer, with colors progressing from low to high revs. The right-hand forms are “ap” and “ab”; the lower-right corner departs from strict symmetry for visual balance.'))}${para(l('灵感来自数字分段式和液晶光条式仪表：从 Daytona、Corvette C4、Soarer、S2000，到 Reventón、RS6/7、720S、F80 和赛车方向盘。它们清晰、快速的转速显示，是我喜欢的设计。','The inspiration is segmented digital and LCD-bar instrumentation: Daytona, Corvette C4, Soarer and S2000, followed by Reventón, RS6/7, 720S, F80 and racing steering wheels. I like their quick, readable RPM displays. '))}</div>${logoVariants}<div class="collage-gallery">${media.branding.filter(i=>i.id.includes('collage')).map(i=>`<figure>${simpleImage(i.src,l('仪表设计参考拼图','Instrument design reference collage'),i.width,i.height)}<figcaption>${t('仪表设计参考图，非本人拍摄。','Instrument references. Photographs by others.')}</figcaption></figure>`).join('')}</div>${note(l('这些参考图片只用于说明标志的设计来源。','These reference images illustrate the origins of the mark.'))}`);
 page('identity.html',l('我的 LOGO 与名称','My logo & name'),identity);
@@ -185,6 +197,16 @@ calculator+=section('features',l('输入与输出','Inputs & outputs'),`<div cla
 page(projects[1].href,projects[1].title,calculator);
 
 let honors=scene('top',l('成果与荣誉','Recognition'),heading(l('成果与荣誉','Achievements & honors'),'h1'),cover('honors','center 42%',true),'recognition-scene detail-hero');
+const forumPhotos=[
+ ['talk',3200,2133,'介绍变斜翼设计','Presenting the variable oblique wing'],
+ ['model',2133,3200,'展示探空飞行器模型','Showing the sounding aircraft model'],
+ ['venue',4745,3163,'论坛会场','Forum venue'],
+ ['forum',4738,3159,'世界顶尖科学家论坛现场','At the World Laureates Forum'],
+ ['portrait',4800,3200,'会场留影','Portrait at the forum']
+];
+honors+=section('wla',l('2026 世界顶尖科学家论坛','World Laureates Forum 2026'),`
+ <div class="prose">${para(l('我受邀在未来科学家大会上演讲，带去了探空飞行器模型，介绍了变斜翼的设计。','I was invited to speak at the Future Scientists Forum, where I showed a model of my sounding aircraft and explained its variable oblique wing.'))}</div>
+ <div class="forum-photos">${forumPhotos.map(([file,w,h,zh,en])=>simpleImage('assets/events/wla-2026/'+file+'.jpg',l(zh,en),w,h)).join('')}</div>`);
 honors+=section('competition',l('第40届全国青少年科技创新大赛','40th national youth science & technology innovation contest'),`<ol class="award-list">${awards.map((a,i)=>`<li>${i===0?'<span class="award-highlight">':''}${t(a)}${i===0?'</span>':''}</li>`).join('')}</ol>`);
 honors+=section('results',l('其他成果','Other results'),`<div class="technical-list">${otherResults.map(([a,b])=>`<article><div>${heading(a,'h3')}${para(b)}</div></article>`).join('')}</div>`);
 honors+=section('photos',l('证书与照片','Certificates & photographs'),`<div class="award-gallery">${[1,2,3,4].map(i=>{const dims=[[1500,2000],[4096,3072],[4096,3072],[4096,3072]][i-1];return simpleImage(`assets/img/award-${i}.jpg`,l(`获奖照片 ${i}`,`Award photograph ${i}`),...dims)}).join('')}</div>`);
@@ -212,7 +234,7 @@ for(const group of media.groups){
  <figcaption><div>${heading(item.title,'h2')}${para(item.caption)}${note(l('拍摄：孔一宸','Photography: Yichen Kong'))}</div><div class="original-actions">${requestOriginal(item.id)}<span>${item.width.toLocaleString('en-US')} × ${item.height.toLocaleString('en-US')} · ${toMb(item.original.bytes)}</span>${item.deepZoom?`<button class="button" data-open-panorama>${t('高清全景浏览','Explore full-resolution panorama')} ↗</button>`:''}</div></figcaption></figure>`).join('');
  page(`album-${group.id}.html`,group.title,`<section class="page-intro album-intro"><div class="container">${crumbs(l('青海图册','Qinghai albums'),'qinghai.html#albums',group.title)}${para(group.region||l('拍摄记录','Photographs'),'eyebrow')}${heading(group.title,'h1')}${para(l(`${group.itemIds.length} 张照片 · 拍摄：孔一宸`,`${group.itemIds.length} photographs · Yichen Kong`),'lead')}</div></section><section class="content-section"><div class="container album-photos">${cards}</div></section>`);
 }
-page('discussion.html',l('留言与讨论','Discussion'),`<section class="page-intro"><div class="container">${para(l('讨论','Public discussion'),'eyebrow')}${heading(l('留言与讨论','Discussion'),'h1')}${para(l('欢迎留下问题、建议，或讨论项目。','Questions, suggestions and project discussions are welcome.'),'lead')}${actions(external(l('在 GitHub 发表留言','Post on GitHub'),site.discussion))}${note(l('留言公开可见，登录 GitHub 即可参与。请勿留下私人联系方式。','Comments are public. Sign in to GitHub to join the discussion. Please keep personal contact details private.'))}</div></section><section class="content-section"><div class="container discussion-container" data-discussion></div></section><section class="content-section"><div class="container prose">${heading(l('服务与隐私','Service & privacy'),'h2')}${para(l('留言从 GitHub Discussions 同步。新回复可能稍后才会显示。','Comments sync from GitHub Discussions. New replies may take a little while to appear.'))}</div></section>`);
+page('discussion.html',l('留言与讨论','Discussion'),scene('top',l('留言与讨论','Discussion'),heading(l('留言与讨论','Discussion'),'h1')+actions(button(l('查看留言','Read comments'),'#comments')+external(l('在 GitHub 发表留言','Post on GitHub'),site.discussion)),discussionPhoto(true),'discussion-scene detail-hero')+`<section id="comments" class="content-section"><div class="container discussion-container" data-discussion></div></section><section class="content-section"><div class="container prose">${heading(l('服务与隐私','Service & privacy'),'h2')}${para(l('留言从 GitHub Discussions 同步。新回复可能稍后才会显示。','Comments sync from GitHub Discussions. New replies may take a little while to appear.'))}</div></section>`);
 page('research.html',l('项目','Projects'),`<section class="page-intro"><div class="container">${heading(l('项目','Projects'),'h1')}</div></section>${projects.map(p=>section(p.id,p.title,para(p.summary,'lead')+actions(button(l('项目详情','Explore project'),p.href)))).join('')}`);
 page('field-tests.html',l('试验记录','Field tests'),`<section class="page-intro"><div class="container">${heading(l('试验记录已归入项目页','Field tests are part of the project'),'h1')}${actions(button(l('查看试验记录','View field tests'),projects[0].href+'#testing'))}</div></section>`,{extraHead:`<meta http-equiv="refresh" content="0;url=${projects[0].href}#testing">`});
 page('sources.html',l('图源与说明','Sources & notes'),`<section class="page-intro"><div class="container">${heading(l('图源与说明','Sources & notes'),'h1')}</div></section>${section('credits',l('影像与数据','Images & data'),`<div class="prose">${para(l('个人照片、青海与沱沱河图册由孔一宸提供并拍摄。项目 CAD 图、视频、证书和简历来自本人资料。','Personal photographs and the Qinghai/Tuotuohe albums were supplied and photographed by Yichen Kong. Project CAD exports, video, certificates and CVs are from his materials.'))}${para(l('封面地球影像来自 NASA Image and Video Library，编号 iss072e724819。日落与蓝调使用同一照片的不同调色版本，不代表两次独立观测。','The cover Earth photograph is NASA Image and Video Library image iss072e724819. Sunset and blue-hour treatments use the same photograph with different color grading; they are not two separate observations.'))}<p><a href="https://images.nasa.gov/details/iss072e724819" target="_blank" rel="noopener">NASA · iss072e724819 ↗</a></p>${para(l('地球和地形视图的数据来源及处理方法随组件标注。仪表拼图来自我的设计笔记，其中参考照片非本人拍摄。','Earth and terrain data sources and processing methods are identified with the views. Instrument collages come from my design notes; their reference photographs were not taken by the site owner.'))}${para(l('图册预览采用压缩版本，西宁全景以分块方式按需加载，最高层保留原始像素尺寸。','Album previews are compressed derivatives. Xining panorama tiles load on demand and the top level retains the original pixel dimensions.'))}</div>`)}`);

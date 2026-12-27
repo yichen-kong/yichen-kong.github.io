@@ -1,19 +1,6 @@
 const root=document.documentElement;
 const language=()=>root.dataset.lang==='en'?'en':'zh';
-const picker=document.querySelector('#language');
 document.querySelector('[data-year]').textContent=new Date().getFullYear();
-if(root.classList.contains('choose')){
-  picker.showModal();
-  picker.oncancel=e=>e.preventDefault();
-  picker.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    root.dataset.lang=b.dataset.choice;
-    try{sessionStorage.setItem('yk-lang',language())}catch{}
-    syncLanguage();
-    picker.close(); document.body.classList.remove('overlay-open');
-    root.classList.remove('choose');
-    if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
-  });
-}
 const say=(zh,en)=>language()==='zh'?zh:en;
 const header=document.querySelector('.site-header');
 const menu=document.querySelector('.site-menu');
@@ -35,7 +22,7 @@ function syncLanguage(){
 }
 document.querySelector('[data-language-toggle]')?.addEventListener('click',()=>{
   root.dataset.lang=language()==='zh'?'en':'zh';
-  try{sessionStorage.setItem('yk-lang',language())}catch{}
+  try{localStorage.setItem('yk-lang',language())}catch{}
   const url=new URL(location.href);
   if(url.searchParams.has('lang')){url.searchParams.set('lang',language());history.replaceState(null,'',url)}
   syncLanguage();
@@ -90,8 +77,9 @@ let last=scrollY,anchor=scrollY,frame=false,idle;
 function onScroll(){
   const y=Math.max(0,scrollY),delta=y-last;
   header?.classList.toggle('is-solid',y>30);
+  header?.classList.toggle('past-intro',y>Math.min(100,window.innerHeight*.12));
   if(Math.abs(y-anchor)>8&&!header?.classList.contains('menu-open')){
-    header?.classList.toggle('is-hidden',delta>0&&y>150&&!header.contains(document.activeElement));
+    header?.classList.toggle('is-hidden',delta>0&&y>Math.max(150,window.innerHeight*.6)&&!header.contains(document.activeElement));
     anchor=y;
   }
   last=y;frame=false;
@@ -110,8 +98,8 @@ if('IntersectionObserver' in window&&!reduce.matches){
   const io=new IntersectionObserver(entries=>entries.forEach(entry=>{
     if(entry.isIntersecting)entry.target.classList.add('is-visible');
     else entry.target.classList.remove('is-visible');
-  }),{threshold:0,rootMargin:'-3% 0px -3% 0px'});
-  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  }),{threshold:0,rootMargin:'0px 0px -4% 0px'});
+  document.querySelectorAll('.reveal:not(.identity-lockup)').forEach(el=>io.observe(el));
   reduce.addEventListener('change',()=>{if(reduce.matches)document.body.classList.remove('motion-ready')});
 }
 
@@ -123,7 +111,7 @@ document.querySelectorAll('[data-open-dialog]').forEach(button=>button.addEventL
   dialog.showModal();
   document.body.classList.add('overlay-open');
 }));
-document.querySelectorAll('dialog:not(#language)').forEach(dialog=>{
+document.querySelectorAll('dialog').forEach(dialog=>{
   dialog.querySelectorAll('[data-close-dialog]').forEach(b=>b.addEventListener('click',()=>dialog.close()));
   dialog.addEventListener('click',e=>{
     if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}
@@ -191,7 +179,7 @@ function whenNear(element,callback){
 let earthModule;
 document.querySelectorAll('[data-earth],[data-terrain]').forEach(container=>whenNear(container,async()=>{
   try{
-    earthModule??=import('./earth.js?v=1226');
+    earthModule??=import('./earth.js?v=1228');
     const module=await earthModule;
     container.replaceChildren();
     container.hasAttribute('data-earth')?module.initEarth(container):module.initTerrain(container);

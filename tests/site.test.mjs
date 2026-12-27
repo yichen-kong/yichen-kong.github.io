@@ -27,9 +27,9 @@ test('Dark header gradient, scrolling, snapping and repeat reveals remain enable
 test('Pages retain language choice, dynamic year and restricted document links', () => {
   for (const file of readdirSync(new URL('../',import.meta.url)).filter(f=>f.endsWith('.html'))) {
     const html = read(file);
-    for(const marker of ['data-theme="dark"','data-choice="zh"','data-choice="en"','data-year'])
+    for(const marker of ['data-theme="dark"','navigator.language','localStorage.getItem','data-language-toggle','data-year'])
       assert.ok(html.includes(marker),file + ' ' + marker);
-    assert.doesNotMatch(html,/data-theme-toggle|css\/reading\.css|assets\/(?:docs|pdf|previews\/resume-)|releases\/download\//);
+    assert.doesNotMatch(html,/data-theme-toggle|data-choice|css\/reading\.css|assets\/(?:docs|pdf|previews\/resume-)|releases\/download\//);
   }
   assert.match(read('resume.html'), /data-cv-tab="zh"[\s\S]*data-cv-tab="en"/);
   assert.match(read('documents.html'),/mailto:/);
@@ -51,4 +51,18 @@ test('Both variants share the drawing coordinates on transparent backgrounds',()
   const marks=read('identity.html').split('class="logo-variants"')[1].split('class="collage-gallery"')[0];
   assert.equal(marks.match(/viewBox="66.48 216.50 891.04 591.00"/g)?.length,2);
   assert.doesNotMatch(marks,/<rect |<image /);
+});
+
+test('No blocking language picker, public metadata contains no contact details',()=>{
+  const schema=JSON.parse(home.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+  assert.equal(schema['@type'],'Person');
+  assert.ok(!schema.email&&!schema.telephone);
+  assert.match(home,/property="og:image" content="https:\/\//);
+  assert.match(home,/property="og:description"/);
+  assert.doesNotMatch(read('calculator/index.html'),/data-locale/);
+  assert.doesNotMatch(read('identity.html'),/研驰宸迹/);
+  assert.match(read('awards.html'),/2026 世界顶尖科学家论坛/);
+  assert.equal(read('awards.html').match(/src="assets\/events\/wla-2026\//g).length,5);
+  assert.match(home,/src="assets\/covers\/discussion.jpg"/);
+  assert.match(read('discussion.html'),/src="assets\/covers\/discussion.jpg"/);
 });

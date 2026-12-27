@@ -385,3 +385,15 @@ test('context failure leaves translated text and usable source links instead of 
     assert.equal(env.countListeners(), 0);
   }
 });
+
+test('Active Qinghai relief has complete 481 × 333 heights and a centered projection',async()=>{
+  const data=JSON.parse(await readFile(new URL('../assets/earth/qinghai-relief.json',import.meta.url),'utf8'));
+  const grid=validateElevationGrid(data);
+  assert.equal(grid.elevations.length,160173);
+  assert.equal(grid.columns,481);
+  assert.equal(grid.rows,333);
+  const center=terrainVertex(grid,166,240);
+  close(center.x,0,1e-8,'centre longitude');
+  close(center.z,0,1e-8,'centre latitude');
+  assert.match(grid.source.dataset,/Mapzen/);
+});
