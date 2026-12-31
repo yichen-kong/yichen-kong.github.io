@@ -77,3 +77,9 @@ test('One recognition entry leads to the talk, awards with certificates, and oth
     for(const size of [900,1600,2400])assert.ok(page.includes(`discussion-${size}.webp`));
   }
 });
+
+test('Forum photographs stay inside their grid on desktop and mobile',()=>{
+  assert.match(css,/\.forum-photos \.zoom-image img\{[^}]*width:100%;height:auto;aspect-ratio:3\/2/);
+  assert.match(css,/\.forum-photos \.zoom-image:nth-child\(2\) img\{[^}]*position:absolute;inset:0;width:100%;height:100%/);
+  assert.match(css,/@media\(max-width:650px\)\{[\s\S]*?\.forum-photos \.zoom-image:last-child\{grid-column:span 2\}/);
+});
