@@ -3,6 +3,7 @@
   "identity.html",
   "resume.html",
   "documents.html",
+  "research.html",
   "project-recoverable-sounding.html",
   "project-sounding-calculator.html",
   "awards.html",
@@ -16,10 +17,8 @@
   "album-heidushan.html",
   "album-lenghu.html",
   "album-energy.html",
-  "album-hexicorridor.html",
   "album-tuotuohe.html",
   "discussion.html",
-  "research.html",
   "field-tests.html",
   "sources.html"
 ]

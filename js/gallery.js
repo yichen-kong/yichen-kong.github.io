@@ -21,26 +21,27 @@ export async function openGallery(clicked){
   const dataSource=links.map(link=>{
     const img=link.querySelector('img');
     const item=manifest.items.find(i=>i.id===link.dataset.galleryId);
-    return {src:link.href,width:item?.previews.at(-1).width||img.naturalWidth||Number(link.dataset.width),height:item?.previews.at(-1).height||img.naturalHeight||Number(link.dataset.height),alt:img.alt,item,link};
+    const original=item?.original;
+    const full=original&&!item.deepZoom?original:null;
+    const preview=item?item.previews.at(-1).src:(img.currentSrc||img.src);
+    return {src:preview,msrc:item?.previews[1]?.src||img.currentSrc||img.src,originalSrc:full?full.url:(item?null:link.href),width:full?.width||Number(link.dataset.width)||img.naturalWidth,height:full?.height||Number(link.dataset.height)||img.naturalHeight,alt:img.alt,item,link};
   });
   const zh=lang()==='zh';
   const pswp=new PhotoSwipe({
-    dataSource,index:links.indexOf(clicked),bgOpacity:.98,showHideAnimationType:'fade',
+    dataSource,index:links.indexOf(clicked),bgOpacity:.98,showHideAnimationType:'fade',preload:[0,0],
     closeTitle:zh?'关闭':'Close',zoomTitle:zh?'缩放':'Zoom',arrowPrevTitle:zh?'上一张':'Previous',arrowNextTitle:zh?'下一张':'Next',errorMsg:zh?'图片暂时无法加载。':'Image unavailable.',
     initialZoomLevel:'fit',secondaryZoomLevel:2,maxZoomLevel:4,
   });
-  let original,caption;
+  let caption;
   function refresh(){
     const current=dataSource[pswp.currIndex];
     if(!current)return;
-    if(original){
-      original.hidden=!current.item;
-      if(current.item){original.href='mailto:kyc13997320897@gmail.com?subject='+encodeURIComponent('Original / '+current.item.id);original.textContent=zh?'申请原图 ↗':'Request original ↗'}
-    }
+    // Previews are lightweight; the visible photo upgrades to its original file on demand.
+    const img=pswp.currSlide?.content?.element;
+    if(current.originalSrc&&img?.tagName==='IMG'&&img.src!==current.originalSrc)img.src=current.originalSrc;
     if(caption)caption.textContent=current.item?current.item.title[lang()]+(zh?' · 拍摄：孔一宸':' · Photography: Yichen Kong'):current.alt;
   }
   pswp.on('uiRegister',()=>{
-    pswp.ui.registerElement({name:'original',order:8,isButton:false,tagName:'a',className:'pswp-original-link',appendTo:'bar',onInit:el=>{original=el;el.rel='noopener noreferrer';refresh()}});
     pswp.ui.registerElement({name:'caption',order:9,isButton:false,appendTo:'root',onInit:el=>{caption=el;el.className='pswp-caption';refresh()}});
   });
   pswp.on('change',refresh);

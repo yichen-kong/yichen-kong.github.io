@@ -9,7 +9,7 @@ export const site = {
 export const projects = [
   {
     id: 'recoverable',
-    href: 'project-recoverable-sounding.html',
+    href: 'research.html#recoverable',
     title: {zh:'自主控制可回收探空系统',en:'Autonomous recoverable sounding system'},
     eyebrow: {zh:'项目 01 · 飞行器与探空',en:'Project 01 · Aircraft & sounding'},
     summary: {zh:'气球升空、飞行器分离、无动力滑翔回收。飞行器、飞控、无线通信与地面站由我独立设计。',
@@ -18,7 +18,7 @@ export const projects = [
   },
   {
     id: 'calculator',
-    href: 'project-sounding-calculator.html',
+    href: 'research.html#calculator',
     title: {zh:'高空探空业务模拟计算网页',en:'High-altitude sounding calculator'},
     eyebrow: {zh:'项目 02 · 计算工具',en:'Project 02 · Computational tool'},
     summary: {zh:'给定载荷和目标升速，估算需要充入多少气体，并查看气球在上升过程中如何膨胀。',

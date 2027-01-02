@@ -160,14 +160,14 @@ let gallery;
 document.querySelectorAll('[data-gallery-image]').forEach(link=>link.addEventListener('click',async e=>{
   e.preventDefault();
   try{
-    gallery??=import('./gallery.js?v=1226b');
+    gallery??=import('./gallery.js?v=20270102-1');
     const {openGallery}=await gallery; await openGallery(link);
   }catch{window.open(link.href,'_blank','noopener')}
 }));
 document.querySelectorAll('[data-open-panorama]').forEach(button=>button.addEventListener('click',async()=>{
   overlayReturnFocus=button;
   const dialog=document.getElementById('panorama-dialog');dialog.showModal();document.body.classList.add('overlay-open');
-  try{const {openPanorama}=await import('./gallery.js?v=1226b');await openPanorama()}
+  try{const {openPanorama}=await import('./gallery.js?v=20270102-1');await openPanorama()}
   catch{const target=document.getElementById('panorama-viewer');target.textContent=say('全景暂时无法加载，请关闭后重试。','Close the panorama and try again.')}
 }));
 function whenNear(element,callback){

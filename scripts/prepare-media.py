@@ -79,7 +79,6 @@ GROUPS = [
     ("heidushan", bi("Heidushan", "黑独山"), bi("Qinghai", "青海"), 3),
     ("lenghu", bi("Lenghu", "冷湖"), bi("Qinghai", "青海"), 2),
     ("energy", bi("Energy site", "能源基地"), None, 2),
-    ("hexicorridor", bi("Hexi Corridor", "河西走廊"), bi("Gansu", "甘肃"), 6),
     ("tuotuohe", bi("Tuotuo River", "沱沱河"), bi("Qinghai", "青海"), 4),
 ]
 
@@ -107,12 +106,6 @@ CATALOG = [
     ("lenghu-02", "lenghu", "冷湖油田遗址2", "Lenghu oilfield remains · 2", "冷湖油田遗址 · 2"),
     ("energy-01", "energy", "@energy1", "Energy site · 1", "能源基地 · 1"),
     ("energy-02", "energy", "@energy2", "Energy site · 2", "能源基地 · 2"),
-    ("hexicorridor-dangjin", "hexicorridor", "翻过海拔3241", "Dangjin Pass · Gansu side", "当金山垭口 · 甘肃侧"),
-    ("hexicorridor-guazhou", "hexicorridor", "河西走廊，", "Guazhou · Hexi Corridor", "瓜州 · 河西走廊"),
-    ("hexicorridor-dunhuang", "hexicorridor", "敦煌影视城", "Dunhuang film set", "敦煌影视城"),
-    ("hexicorridor-pingshan-01", "hexicorridor", "平山湖大峡谷，", "Pingshan Lake Canyon · 1", "平山湖大峡谷 · 1"),
-    ("hexicorridor-pingshan-02", "hexicorridor", "平山湖大峡谷2", "Pingshan Lake Canyon · 2", "平山湖大峡谷 · 2"),
-    ("hexicorridor-biandukou", "hexicorridor", "祁连山扁都口", "Biandukou · Minle side", "扁都口 · 民乐侧"),
     *[(f"tuotuohe-{n:02}", "tuotuohe", f"T{n}.jpg", f"Tuotuo River · {n}", f"沱沱河 · {n}")
       for n in range(1, 5)],
 ]
@@ -126,7 +119,6 @@ CAPTIONS = {
     "heidushan": bi("Rocky hills and desert around Heidushan.", "黑独山周边山体与戈壁。"),
     "lenghu": bi("Remains of the Lenghu oilfield.", "冷湖油田遗址。"),
     "energy": bi("Energy infrastructure; exact location unconfirmed.", "能源设施；具体地点待确认。"),
-    "hexicorridor": bi("A view from the journey through Gansu.", "甘肃沿途景观。"),
     "tuotuohe": bi("A view from the Tuotuo River visit.", "沱沱河行程影像。"),
 }
 

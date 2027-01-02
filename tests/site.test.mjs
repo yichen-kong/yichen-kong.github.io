@@ -7,9 +7,12 @@ const home = read('index.html');
 const css = read('css/site.css');
 const js = read('js/site.js');
 
-test('Homepage retains the eight original scenes, Earth covers and vector lockup', () => {
+test('Homepage keeps its scenes with a single projects entry, Earth covers and vector lockup', () => {
   assert.deepEqual([...home.matchAll(/class="scene ([^"]+)"/g)].map(m => m[1]),
-    ['identity','about','aircraft','calculator','recognition','qinghai','discussion','contact'].map(id => id + '-scene'));
+    ['identity','about','projects','recognition','qinghai','discussion','contact'].map(id => id + '-scene'));
+  assert.equal(home.match(/href="research\.html"/g)?.length,3);
+  assert.match(home,/src="assets\/covers\/projects-1600\.webp"/);
+  assert.doesNotMatch(home,/project-recoverable-sounding\.html|project-sounding-calculator\.html/);
   assert.match(home, /earth-sunset-1600\.webp/);
   assert.match(home, /earth-blue-1600\.webp/);
   assert.match(home, /<svg [^>]*class="cover-logo"[^>]*>[\s\S]*?<path /);
@@ -33,7 +36,8 @@ test('Pages retain language choice, dynamic year and restricted document links',
   }
   assert.match(read('resume.html'), /data-cv-tab="zh"[\s\S]*data-cv-tab="en"/);
   assert.match(read('documents.html'),/mailto:/);
-  assert.match(read('album-xining.html'),/申请原图/);
+  assert.doesNotMatch(read('album-xining.html'),/申请原图|Request original/);
+  assert.doesNotMatch(read('awards.html'),/申请原图|Request original/);
 });
 
 test('The CV can be downloaded in either language without restoring indexed PDF paths',()=>{
@@ -62,7 +66,8 @@ test('No blocking language picker, public metadata contains no contact details',
   assert.doesNotMatch(read('calculator/index.html'),/data-locale/);
   assert.doesNotMatch(read('identity.html'),/研驰宸迹/);
   assert.match(read('awards.html'),/2026 世界顶尖科学家论坛/);
-  assert.equal(read('awards.html').match(/src="assets\/events\/wla-2026\//g).length,5);
+  assert.equal(read('awards.html').match(/href="assets\/events\/wla-2026\//g).length,5);
+  assert.equal(read('awards.html').match(/src="assets\/previews\/wla-2026\//g).length,5);
   assert.match(home,/src="assets\/covers\/discussion-1600.webp"/);
   assert.match(read('discussion.html'),/src="assets\/covers\/discussion-1600.webp"/);
 });
@@ -82,4 +87,29 @@ test('Forum photographs stay inside their grid on desktop and mobile',()=>{
   assert.match(css,/\.forum-photos \.zoom-image img\{[^}]*width:100%;height:auto;aspect-ratio:3\/2/);
   assert.match(css,/\.forum-photos \.zoom-image:nth-child\(2\) img\{[^}]*position:absolute;inset:0;width:100%;height:100%/);
   assert.match(css,/@media\(max-width:650px\)\{[\s\S]*?\.forum-photos \.zoom-image:last-child\{grid-column:span 2\}/);
+});
+
+test('Both projects live on the projects page with the new background',()=>{
+  const projectsPage=read('research.html');
+  assert.match(projectsPage,/src="assets\/covers\/projects-1600\.webp"/);
+  assert.match(projectsPage,/id="recoverable"[\s\S]*id="system"[\s\S]*id="testing"[\s\S]*id="calculator"[\s\S]*id="method"/);
+  assert.equal(home.match(/id="recoverable"|id="calculator"/g),null);
+  for(const file of ['project-recoverable-sounding.html','project-sounding-calculator.html']){
+    assert.match(read(file),/http-equiv="refresh" content="0;url=research\.html#(?:recoverable|calculator)"/);
+  }
+});
+
+test('Qinghai albums exclude the Gansu neighboring region',()=>{
+  const qinghai=read('qinghai.html');
+  assert.doesNotMatch(qinghai,/邻近地区|Neighboring regions|album-hexicorridor|河西走廊/);
+  assert.doesNotMatch(readdirSync(new URL('../',import.meta.url)).join(','),/album-hexicorridor/);
+});
+
+test('Previews stay lightweight and the lightbox loads originals on click',()=>{
+  const gallery=read('js/gallery.js');
+  assert.doesNotMatch(gallery,/申请原图|Request original|pswp-original-link/);
+  assert.match(gallery,/item\?\.original/);
+  assert.match(gallery,/msrc:/);
+  assert.match(read('album-xining.html'),/data-gallery-id="xining-01"[^>]*>[\s\S]*?src="assets\/gallery\/xining-01\/1280\.webp"/);
+  assert.match(read('awards.html'),/href="assets\/img\/award-1\.jpg"[^>]*><img src="assets\/previews\/awards\/award-1\.webp"/);
 });
